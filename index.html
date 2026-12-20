@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Familie Hitster</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1b1830">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hitster">
 <style>
   :root{
     --aqua:#5fcfc9;
@@ -240,6 +248,97 @@
   .dev .di{font-size:20px;width:26px;text-align:center}
   .pstatus .lnk{background:none;border:none;font:inherit;color:#14121f;text-decoration:underline;cursor:pointer;font-weight:800}
 
+  /* ---------- spelleider: spelers-paneel ---------- */
+  .mp{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px 16px}
+  .mp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--muted)}
+  .mp-code{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:12px;padding:8px 12px;border:1px solid rgba(95,207,201,.45);
+    background:rgba(95,207,201,.14);color:var(--aqua-soft);white-space:nowrap}
+  .mp-code b{letter-spacing:2px;color:#fff;margin-left:4px}
+  .mp-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .mp-p{font-size:13px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);display:flex;gap:6px;align-items:center}
+  .mp-p.done{border-color:rgba(95,207,201,.5);background:rgba(95,207,201,.12)}
+  .mp-p .s{color:var(--aqua-soft);font-weight:700}
+  .mp-p .off{opacity:.45}
+  .mp-note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.4}
+  .joinqr{background:#fff;border-radius:18px;padding:14px;width:min(70vw,260px);margin:4px auto 14px}
+  .joinqr svg{display:block;width:100%;height:auto}
+  .bigcode{text-align:center;font-size:44px;font-weight:900;letter-spacing:10px;margin-bottom:4px;
+    background:linear-gradient(90deg,var(--aqua-soft),var(--purple-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .joinurl{font-size:12px;color:var(--muted);text-align:center;word-break:break-all;margin-bottom:14px}
+
+  /* ---------- speler-app ---------- */
+  #p-app{display:none}
+  body.player #p-app{display:block}
+  body.player .wrap.host{display:none}
+  .pw{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  .p-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+  .p-me{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;min-width:0}
+  .p-me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .conn{width:9px;height:9px;border-radius:50%;background:#e58a9b;flex:none;box-shadow:0 0 0 3px rgba(229,138,155,.2)}
+  .conn.ok{background:var(--aqua);box-shadow:0 0 0 3px rgba(95,207,201,.2)}
+  .p-score{display:flex;gap:6px}
+  .p-score .chip{padding:6px 11px}
+  .p-round{font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--aqua-soft);margin-bottom:6px}
+  .p-h{font-size:22px;font-weight:800;margin-bottom:14px;line-height:1.2}
+  .listen{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;margin-bottom:14px;
+    background:linear-gradient(120deg,rgba(95,207,201,.22),rgba(141,115,201,.22));border:1px solid rgba(255,255,255,.08)}
+  .listen .eq i{background:var(--aqua-soft)}
+  .listen .eq i{animation:eq .9s ease-in-out infinite}
+  .listen p{font-size:14px;color:#dcd8ec;line-height:1.35}
+  .owners{display:flex;flex-wrap:wrap;gap:7px}
+  .owners button{font:inherit;font-size:14px;font-weight:600;padding:9px 13px;border-radius:99px;cursor:pointer;
+    background:rgba(10,9,20,.45);color:var(--muted);border:1.5px solid rgba(255,255,255,.1)}
+  .owners button.on{background:rgba(141,115,201,.25);color:#fff;border-color:var(--purple-soft)}
+  .saved{font-size:13px;color:var(--muted);text-align:center;margin-top:12px;min-height:18px}
+  .saved.ok{color:var(--aqua-soft)}
+  .tl{display:grid;gap:6px}
+  .slot{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;cursor:pointer;
+    border:1.5px dashed rgba(255,255,255,.16);border-radius:12px;padding:8px;transition:.15s}
+  .slot:hover{border-color:rgba(95,207,201,.5)}
+  .slot.on{border-color:var(--aqua);border-style:solid;background:rgba(95,207,201,.14);color:var(--aqua-soft);padding:13px 8px}
+  .mini{position:relative;display:flex;align-items:center;gap:14px;background:#0c0b14;border-radius:14px;padding:11px 48px 11px 14px;
+    border:1px solid rgba(155,227,222,.18);box-shadow:inset 0 0 0 1px rgba(185,166,230,.06)}
+  .mini .y{font-size:24px;font-weight:900;letter-spacing:-.5px;min-width:58px;
+    background:linear-gradient(180deg,#fff,var(--aqua-soft) 70%,var(--purple-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .mini .tx{min-width:0}
+  .mini b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pts{position:absolute;top:8px;right:9px;min-width:28px;height:28px;padding:0 7px;border-radius:99px;display:grid;place-items:center;
+    font-size:13px;font-weight:800;color:#13111f;background:linear-gradient(120deg,var(--aqua-soft),var(--purple-soft))}
+  .pts.zero{background:rgba(255,255,255,.12);color:var(--muted)}
+  .mini.new{border-color:var(--aqua);animation:pop .6s ease}
+  @keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+  .res-card{position:relative;margin:0 auto 16px;width:min(84vw,330px);aspect-ratio:1/1;border-radius:24px;padding:9px;overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.45)}
+  .res-card .flow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,var(--aqua),#6fb5d8,var(--purple),#6a5aa8,var(--aqua-deep),var(--aqua));
+    filter:blur(24px);opacity:.85;animation:spin 10s linear infinite}
+  .res-card .answer{border-radius:17px}
+  .res-card .pts{top:16px;right:16px;min-width:40px;height:40px;font-size:18px;z-index:2}
+  .res-card.gone{animation:gone 1.4s ease-in 1.2s forwards}
+  @keyframes gone{0%{transform:none}15%{transform:rotate(-4deg)}30%{transform:rotate(4deg)}100%{transform:translateY(60vh) rotate(18deg);opacity:0}}
+  .banner{border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px;text-align:center;margin-bottom:14px}
+  .banner.ok{background:rgba(95,207,201,.16);color:var(--aqua-soft);border:1px solid rgba(95,207,201,.4)}
+  .banner.bad{background:rgba(229,138,155,.13);color:#f3c6cf;border:1px solid rgba(229,138,155,.35)}
+  .checks{display:grid;gap:7px;margin-bottom:6px}
+  .chk{display:flex;align-items:center;gap:10px;font-size:14px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+  .chk .m{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;flex:none}
+  .chk.y .m{background:var(--aqua);color:#13111f}
+  .chk.n .m{background:rgba(229,138,155,.25);color:#f3c6cf}
+  .chk .l{color:var(--muted);width:66px;flex:none}
+  .chk .g{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .board{list-style:none;display:grid;gap:6px}
+  .board li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:14.5px}
+  .board li.me{background:rgba(95,207,201,.12);border:1px solid rgba(95,207,201,.35)}
+  .board .r{width:22px;font-weight:800;color:var(--muted)}
+  .board .nm{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .board .sc{font-weight:800;color:var(--aqua-soft)}
+  .board .cd{font-size:12.5px;color:var(--muted);width:62px;text-align:right}
+  .waitbox{text-align:center;padding:40px 10px;color:var(--muted)}
+  .waitbox .disc{width:70px;height:70px;margin:0 auto 18px;border-radius:50%;background:repeating-radial-gradient(circle,#1a1730 0 3px,#24203d 3px 5px);
+    box-shadow:0 0 0 3px rgba(155,227,222,.3);animation:spin 6s linear infinite;position:relative}
+  .waitbox .disc::after{content:"";position:absolute;inset:24px;border-radius:50%;background:linear-gradient(135deg,var(--aqua),var(--purple))}
+  .tip{font-size:13px;color:var(--muted);line-height:1.45;text-align:center;margin-top:16px}
+
   @media (prefers-reduced-motion:reduce){
     .bg span,.front::before,.back-face .flow,.logo .disc{animation:none}
     .card-inner{transition-duration:.01s}
@@ -249,7 +348,7 @@
 <body>
 <div class="bg"><span></span><span></span><span></span></div>
 
-<div class="wrap">
+<div class="wrap host">
 
   <!-- START -->
   <section class="screen active" id="s-start">
@@ -411,6 +510,11 @@
         <button class="btn btn-main" id="btn-next">Laat antwoord zien</button>
         <button class="btn btn-end" id="btn-end">Spel is klaar</button>
       </div>
+      <div class="mp" id="mp">
+        <div class="mp-head"><span>📱 Spelers met telefoon</span><button class="mp-code" id="mp-code">Meedoen <b id="mp-codetxt">····</b></button></div>
+        <div class="mp-list" id="mp-list"></div>
+        <div class="mp-note" id="mp-note"></div>
+      </div>
     </div>
 
     <div class="done-box" id="done" style="display:none">
@@ -462,6 +566,21 @@
     </div>
   </div>
 </div>
+
+<!-- modal: meedoen met telefoon -->
+<div class="modal" id="m-join">
+  <div class="panel" style="text-align:center">
+    <h3>Doe mee met je telefoon</h3>
+    <p>Scan de QR-code, of open de Hitster-app en vul deze code in:</p>
+    <div class="bigcode" id="join-code"></div>
+    <div class="joinqr" id="join-qr"></div>
+    <div class="joinurl" id="join-url"></div>
+    <button class="btn btn-main" id="join-close">Klaar</button>
+  </div>
+</div>
+
+<!-- ===== SPELER-APP (telefoon) ===== -->
+<div id="p-app"><div class="pw" id="pw"></div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -2239,7 +2358,8 @@ $('sp-settings').addEventListener('click', () => show('spotify'));
 /* ===== Spel ===== */
 let current = null, revealed = false, spPreStarted = null;
 function startOrResume(){
-  if(!store.game){ store.game = { used:[], current:null, next:null }; save(); }
+  if(!store.game){ store.game = { used:[], current:null, next:null, round:0, phase:'wait', players:{}, answers:{} }; save(); }
+  mpStart();
   const cur = store.game.current && playSongs().find(s=>s.id===store.game.current);
   if(cur){ showCard(cur, false, false); } else { drawCard(); }
 }
@@ -2265,6 +2385,7 @@ function drawCard(){
   store.game.current = s.id;
   store.game.next = null;
   save();
+  mpNewRound();
   showCard(s, true, true);
 }
 function prepareNext(){
@@ -2331,6 +2452,7 @@ $('btn-next').addEventListener('click',()=>{
   unlockAudio();
   if(!revealed){
     revealed = true;
+    mpReveal(current);
     $('card').classList.add('flipped');
     $('btn-next').textContent = 'Volgend nummer';
     $('hint').textContent = 'Had je het goed?';
@@ -2359,7 +2481,7 @@ $('btn-end2').addEventListener('click',()=>endGame());
 $('end-cancel').addEventListener('click',()=>$('m-end').classList.remove('show'));
 $('end-ok').addEventListener('click',()=>endGame());
 function endGame(){
-  store.game = null; save(); stopAudio();
+  mpEnd(); store.game = null; save(); stopAudio();
   $('m-end').classList.remove('show');
   toast('Spel afgesloten. Volgende keer doen alle nummers weer mee!');
   show('start');
@@ -2367,8 +2489,447 @@ function endGame(){
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('show'); }));
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show')); });
 
-renderStart();
-handleSpotifyCallback();
+/* ===================================================================
+   MEESPELEN MET TELEFOONS
+   Verbinding: direct tussen website en telefoons (WebRTC via PeerJS).
+   Met ?lokaal in het adres werkt het tussen tabbladen op één computer (om te testen).
+   =================================================================== */
+const Net = (() => {
+  const local = new URLSearchParams(location.search).has('lokaal');
+  const PREFIX = 'familiehitster-v1-';
+  let peerLoad = null;
+  function loadPeer(){
+    if(window.Peer) return Promise.resolve();
+    if(peerLoad) return peerLoad;
+    return peerLoad = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+      s.onload = res; s.onerror = () => { peerLoad = null; rej(new Error('geen internet')); };
+      document.head.appendChild(s);
+    });
+  }
+  function host(code, h){
+    if(local){
+      const bc = new BroadcastChannel(PREFIX + code), links = {};
+      bc.onmessage = e => {
+        const m = e.data; if(m.to || !m.from) return;
+        const l = links[m.from] || (links[m.from] = { id:m.from, send:d => bc.postMessage({ to:m.from, data:d }) });
+        h.onData(l, m.data);
+      };
+      setTimeout(() => { h.onStatus('open'); bc.postMessage({ to:'*', data:{ t:'rehello' } }); }, 0);
+      return { close(){ bc.close(); } };
+    }
+    let peer, closed = false;
+    const start = () => loadPeer().then(() => {
+      if(closed) return;
+      peer = new Peer(PREFIX + code, { debug:0 });
+      peer.on('open', () => h.onStatus('open'));
+      peer.on('connection', conn => {
+        const l = { id:conn.peer, send:d => { try{ if(conn.open) conn.send(d); }catch(e){} } };
+        conn.on('data', d => h.onData(l, d));
+        conn.on('close', () => h.onLeave && h.onLeave(l));
+      });
+      peer.on('disconnected', () => { if(!closed) setTimeout(() => { try{ peer.reconnect(); }catch(e){} }, 1500); });
+      peer.on('error', err => {
+        if(err.type === 'unavailable-id'){ try{ peer.destroy(); }catch(e){} h.onStatus('wait'); if(!closed) setTimeout(start, 4000); }
+        else if(['network','server-error','socket-error','socket-closed'].includes(err.type)) h.onStatus('offline');
+      });
+    }).catch(() => { h.onStatus('offline'); if(!closed) setTimeout(start, 6000); });
+    start();
+    return { close(){ closed = true; try{ peer && peer.destroy(); }catch(e){} } };
+  }
+  function join(code, h){
+    if(local){
+      const id = Math.random().toString(36).slice(2), bc = new BroadcastChannel(PREFIX + code);
+      bc.onmessage = e => { if(e.data.to === id || e.data.to === '*') h.onData(e.data.data); };
+      setTimeout(() => h.onStatus('open'), 0);
+      return { send:d => bc.postMessage({ from:id, data:d }), close(){ bc.close(); }, reconnect(){}, isOpen:() => true };
+    }
+    let peer = null, conn = null, closed = false;
+    function dial(){
+      if(closed) return;
+      try{ conn && conn.close(); }catch(e){}
+      conn = peer.connect(PREFIX + code, { reliable:true, serialization:'json' });
+      conn.on('open', () => h.onStatus('open'));
+      conn.on('data', d => h.onData(d));
+      conn.on('close', () => { if(!closed) h.onStatus('closed'); });
+    }
+    function connect(){
+      if(closed) return;
+      h.onStatus('connecting');
+      loadPeer().then(() => {
+        if(!peer || peer.destroyed){
+          peer = new Peer({ debug:0 });
+          peer.on('open', dial);
+          peer.on('error', err => h.onStatus(err.type === 'peer-unavailable' ? 'notfound' : 'offline'));
+          peer.on('disconnected', () => { if(!closed) try{ peer.reconnect(); }catch(e){} });
+        }else if(peer.disconnected){ try{ peer.reconnect(); }catch(e){} }
+        else if(peer.open) dial();
+      }).catch(() => h.onStatus('offline'));
+    }
+    connect();
+    return {
+      send:d => { try{ if(conn && conn.open) conn.send(d); }catch(e){} },
+      close(){ closed = true; try{ peer && peer.destroy(); }catch(e){} },
+      reconnect:connect,
+      isOpen:() => !!(conn && conn.open)
+    };
+  }
+  return { host, join, local };
+})();
+const onlinePage = () => Net.local || isHttpPage();
+function joinUrl(code){ return redirectUri() + '?speler&code=' + code + (Net.local ? '&lokaal' : ''); }
+
+/* ---------- antwoorden controleren ---------- */
+function normT(s){ return norm(s).replace(/^(the|de|het) /, ''); }
+function lev(a, b){
+  const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
+  let prev = Array.from({ length:n + 1 }, (_, j) => j);
+  for(let i = 1; i <= m; i++){
+    const cur = [i];
+    for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function textOk(guess, target){
+  const g = normT(guess || ''), t = normT(target || '');
+  if(!g || !t) return false;
+  if(g === t) return true;
+  if(lev(g, t) <= Math.max(1, Math.floor(t.length * 0.2))) return true;           // kleine tikfouten
+  const gw = g.split(' '), tw = t.split(' ');
+  return g.length >= 0.4 * t.length && gw.every(w => tw.includes(w));            // bijv. "Bob Marley" bij "Bob Marley & The Wailers"
+}
+
+/* ---------- SPELLEIDER (website) ---------- */
+let mpNet = null, mpStatus = 'off';
+const mpLinks = {};
+function makeCode(){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for(let i = 0; i < 4; i++) s += A[randomInt(A.length)]; return s; }
+function mpStart(){
+  const g = store.game; if(!g) return;
+  if(!g.players) g.players = {};
+  if(!g.answers) g.answers = {};
+  if(!g.code){ g.code = makeCode(); }
+  save();
+  if(!mpNet && onlinePage()){
+    mpNet = Net.host(g.code, {
+      onData:mpOnData,
+      onStatus:s => { mpStatus = s; renderMp(); },
+      onLeave:l => { if(l.pid && mpLinks[l.pid] === l){ delete mpLinks[l.pid]; renderMp(); } }
+    });
+  }
+  renderMp();
+}
+function mpStop(){
+  if(mpNet){ mpNet.close(); mpNet = null; }
+  for(const k in mpLinks) delete mpLinks[k];
+  mpStatus = 'off';
+}
+function mpOnData(link, msg){
+  const g = store.game; if(!g || !msg) return;
+  if(msg.t === 'hello' && msg.pid){
+    const name = String(msg.name || 'Speler').trim().slice(0, 20) || 'Speler';
+    let p = g.players[msg.pid];
+    if(!p) p = g.players[msg.pid] = { name, score:0, timeline:[], last:null };
+    else p.name = name;
+    mpLinks[msg.pid] = link; link.pid = msg.pid;
+    save(); sendState(msg.pid); renderMp();
+  }else if(msg.t === 'answer'){
+    const pid = link.pid;
+    if(!pid || !g.players[pid] || msg.round !== g.round || g.phase !== 'guess') return;
+    g.answers[pid] = {
+      title:String(msg.title || '').slice(0, 120), artist:String(msg.artist || '').slice(0, 120),
+      year:String(msg.year || '').slice(0, 4), owner:String(msg.owner || '').slice(0, 40),
+      pos:Number.isInteger(msg.pos) ? msg.pos : null
+    };
+    save(); link.send({ t:'ack', round:g.round }); renderMp();
+  }
+}
+function board(){
+  const g = store.game;
+  return Object.entries(g.players || {}).map(([pid, p]) => ({ pid, name:p.name, score:p.score, cards:p.timeline.length }))
+    .sort((a, b) => b.score - a.score || b.cards - a.cards);
+}
+function sendState(pid, extra){
+  const g = store.game, l = mpLinks[pid], p = g && g.players[pid];
+  if(!l || !p) return;
+  l.send(Object.assign({
+    t:'state', round:g.round || 0, phase:g.phase || 'wait', owners:owners().filter(isOn),
+    me:{ name:p.name, score:p.score, timeline:p.timeline },
+    answer:g.answers[pid] || null,
+    result:g.phase === 'reveal' && p.last && p.last.round === g.round ? p.last : null,
+    board:board(), ended:false
+  }, extra || {}));
+}
+function mpBroadcast(extra){ const g = store.game; if(!g || !g.players) return; Object.keys(g.players).forEach(pid => sendState(pid, extra)); }
+function mpNewRound(){
+  const g = store.game; if(!g) return;
+  g.round = (g.round || 0) + 1; g.phase = 'guess'; g.answers = {};
+  save(); mpBroadcast(); renderMp();
+}
+function mpReveal(s){
+  const g = store.game; if(!g || !g.players) return;
+  g.phase = 'reveal';
+  if(g.scored !== g.round){
+    g.scored = g.round;
+    const card = { title:s.title, artist:s.artist, year:+s.year, owner:s.owner };
+    for(const pid in g.players){
+      const p = g.players[pid], a = g.answers[pid];
+      const ok = {
+        title:!!a && textOk(a.title, s.title),
+        artist:!!a && textOk(a.artist, s.artist),
+        year:!!a && +a.year === +s.year,
+        owner:!!a && a.owner === s.owner
+      };
+      const n = Object.values(ok).filter(Boolean).length;
+      p.score += n;
+      const c = Object.assign({ pts:n, round:g.round }, card);
+      let placed;
+      const tl = p.timeline;
+      if(!tl.length){ tl.push(c); placed = 'first'; }                              // eerste kaart krijg je altijd
+      else if(a && Number.isInteger(a.pos) && a.pos >= 0 && a.pos <= tl.length){
+        const prev = tl[a.pos - 1], next = tl[a.pos];
+        if((!prev || prev.year <= c.year) && (!next || c.year <= next.year)){ tl.splice(a.pos, 0, c); placed = 'ok'; }
+        else placed = 'wrong';
+      }else placed = 'none';
+      p.last = { round:g.round, song:card, ok, pts:n, placed, guess:a || null };
+    }
+  }
+  save(); mpBroadcast(); renderMp();
+}
+function mpEnd(){
+  const g = store.game;
+  if(g && g.players) mpBroadcast({ ended:true });
+  setTimeout(mpStop, 600);
+}
+function renderMp(){
+  const g = store.game;
+  if(!g){ return; }
+  $('mp-codetxt').textContent = g.code || '····';
+  const list = board(), done = g.answers || {};
+  $('mp-list').innerHTML = list.map(p => `<span class="mp-p ${g.phase === 'guess' && done[p.pid] ? 'done' : ''}">
+      <span class="${mpLinks[p.pid] ? '' : 'off'}">${esc(p.name)}</span><span class="s">${p.score}</span>🃏${p.cards}${g.phase === 'guess' && done[p.pid] ? ' ✓' : ''}</span>`).join('');
+  let note = '';
+  if(!onlinePage()) note = 'Meespelen met telefoons werkt als de app online staat (bijv. via GitHub Pages).';
+  else if(mpStatus === 'offline') note = 'Geen verbinding met internet – telefoons kunnen nu niet meedoen.';
+  else if(mpStatus === 'wait') note = 'Verbinding herstellen…';
+  else if(!list.length) note = 'Tik op Meedoen voor de QR-code. Iedereen raadt elke kaart en bouwt een eigen tijdlijn.';
+  else if(g.phase === 'guess') note = `${Object.keys(done).length} van ${list.length} spelers hebben ingevuld`;
+  $('mp-note').textContent = note;
+  $('mp-note').style.display = note ? 'block' : 'none';
+  $('mp-code').style.display = onlinePage() ? '' : 'none';
+}
+$('mp-code').addEventListener('click', () => {
+  const code = store.game && store.game.code; if(!code) return;
+  $('join-code').textContent = code;
+  $('join-qr').innerHTML = qrSvg(joinUrl(code));
+  $('join-url').textContent = joinUrl(code);
+  $('m-join').classList.add('show');
+});
+$('join-close').addEventListener('click', () => $('m-join').classList.remove('show'));
+
+/* ---------- SPELER (telefoon) ---------- */
+function playerApp(){
+  document.body.classList.add('player');
+  const PK = 'familieHitster.speler';
+  let me = {};
+  const PS = Net.local ? sessionStorage : localStorage;   // testen op één computer: per tabblad een eigen speler
+  try{ me = JSON.parse(PS.getItem(PK)) || {}; }catch(e){}
+  if(!me.pid) me.pid = 'p' + randStr(12);
+  const q = new URLSearchParams(location.search);
+  if(q.get('code')) me.code = q.get('code').toUpperCase();
+  const saveMe = () => { try{ PS.setItem(PK, JSON.stringify(me)); }catch(e){} };
+  saveMe();
+  const pw = $('pw');
+  let link = null, st = null, connected = false, status = '', draft = null, draftRound = -1, sendT = null, retryT = null, shownResult = -1;
+
+  function joinScreen(err){
+    if(link){ link.close(); link = null; }
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    pw.innerHTML = `
+      <div class="logo" style="margin-top:20px"><div class="disc"></div><h1>Familie <em>Hitster</em></h1><p>Doe mee met je telefoon</p></div>
+      <form class="panel" id="pj" novalidate style="margin-top:22px">
+        ${err ? `<div class="notice warn">${esc(err)}</div>` : ''}
+        <div class="field"><label for="pj-code">Spelcode <span class="req">*</span></label>
+          <input id="pj-code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Bijv. KMRT" value="${esc(me.code || '')}" style="text-transform:uppercase;letter-spacing:6px;font-weight:800;font-size:22px;text-align:center"></div>
+        <div class="field"><label for="pj-name">Jouw naam <span class="req">*</span></label>
+          <input id="pj-name" maxlength="20" autocomplete="off" placeholder="Bijv. Kyra" value="${esc(me.name || '')}"></div>
+        <button class="btn btn-main">Meedoen</button>
+      </form>
+      ${standalone ? '' : `<p class="tip">Tip: zet deze app op je beginscherm.<br>iPhone: deelknop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p>`}`;
+    $('pj').addEventListener('submit', e => {
+      e.preventDefault();
+      const code = $('pj-code').value.trim().toUpperCase(), name = $('pj-name').value.trim();
+      $('pj-code').classList.toggle('invalid', !/^[A-Z]{4}$/.test(code));
+      $('pj-name').classList.toggle('invalid', !name);
+      if(!/^[A-Z]{4}$/.test(code) || !name) return;
+      me.code = code; me.name = name; saveMe(); connect();
+    });
+  }
+  function connect(){
+    clearTimeout(retryT);
+    if(link) link.close();
+    status = 'connecting'; render();
+    link = Net.join(me.code, {
+      onStatus:s => {
+        status = s; connected = s === 'open';
+        if(connected) link.send({ t:'hello', pid:me.pid, name:me.name });
+        if(s === 'notfound' && !st){ joinScreen('Spel met code ' + me.code + ' niet gevonden. Klopt de code en staat het spel open op de website?'); return; }
+        if(s === 'closed' || s === 'offline' || s === 'notfound'){ clearTimeout(retryT); retryT = setTimeout(() => link && link.reconnect(), 3000); }
+        renderTop();
+        if(!st) render();
+      },
+      onData:d => {
+        if(!d) return;
+        if(d.t === 'ack'){ if(st && d.round === st.round){ const el = $('p-saved'); if(el){ el.textContent = 'Opgeslagen ✓ – wacht op het antwoord'; el.className = 'saved ok'; } } return; }
+        if(d.t === 'rehello'){ if(me.name) link.send({ t:'hello', pid:me.pid, name:me.name }); return; }
+        if(d.t === 'state'){ st = d; render(); }
+      }
+    });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible' && link && !link.isOpen()) link.reconnect();
+  });
+
+  function topHtml(){
+    const s = st && st.me;
+    return `<div class="p-top" id="p-top">
+      <div class="p-me"><i class="conn ${connected ? 'ok' : ''}"></i><span>${esc(me.name || '')}</span></div>
+      <div class="p-score">${s ? `<span class="chip">⭐ <b>${s.score}</b></span><span class="chip">🃏 <b>${s.timeline.length}</b></span>` : ''}
+        <button class="chip" id="p-leave" style="cursor:pointer">✕</button></div></div>`;
+  }
+  function renderTop(){
+    const t = $('p-top'); if(!t) return;
+    t.outerHTML = topHtml(); bindTop();
+  }
+  function bindTop(){
+    $('p-leave').onclick = () => { if(confirm('Spel verlaten?')){ st = null; joinScreen(); } };
+  }
+  const miniHtml = (c, isNew) => `<div class="mini ${isNew ? 'new' : ''}"><div class="y">${esc(c.year)}</div>
+      <div class="tx"><b>${esc(c.title)}</b><span>${esc(c.artist)} · van ${esc(c.owner)}</span></div>
+      <div class="pts ${c.pts ? '' : 'zero'}">${c.pts}</div></div>`;
+
+  function render(){
+    if(!st){
+      pw.innerHTML = topHtml() + `<div class="waitbox"><div class="disc"></div>${
+        status === 'open' ? 'Verbonden! Wachten op het spel…' : status === 'offline' ? 'Geen verbinding – opnieuw proberen…' : 'Verbinden met spel ' + esc(me.code) + '…'}</div>`;
+      bindTop(); return;
+    }
+    if(st.ended) return renderEnd();
+    if(st.phase === 'reveal' && st.result) return renderResult();
+    if(st.phase === 'guess') return renderGuess();
+    pw.innerHTML = topHtml() + `<div class="waitbox"><div class="disc"></div>Wacht op het volgende nummer…</div>`;
+    bindTop();
+  }
+
+  function renderGuess(){
+    if(draftRound === st.round && $('p-form')){ renderTop(); return; }   // niet opnieuw opbouwen tijdens typen
+    draftRound = st.round;
+    draft = Object.assign({ title:'', artist:'', year:'', owner:'', pos:null }, st.answer || {});
+    const tl = st.me.timeline;
+    let tlHtml;
+    if(!tl.length) tlHtml = `<div class="notice ok" style="margin:0">🎁 Je eerste kaart krijg je altijd! Hij komt vanzelf in je tijdlijn.</div>`;
+    else{
+      tlHtml = '<div class="tl" id="p-tl">';
+      for(let i = 0; i <= tl.length; i++){
+        tlHtml += `<button type="button" class="slot" data-pos="${i}">${i === 0 ? '⬆ Ouder dan alles – leg hier' : i === tl.length ? '⬇ Nieuwer dan alles – leg hier' : 'Leg hier'}</button>`;
+        if(i < tl.length) tlHtml += miniHtml(tl[i]);
+      }
+      tlHtml += '</div>';
+    }
+    pw.innerHTML = topHtml() + `
+      <div class="p-round">Ronde ${st.round}</div>
+      <div class="listen"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><p>Luister naar het nummer en vul in wat je denkt. Elk goed antwoord is 1 punt.</p></div>
+      <form class="panel" id="p-form" novalidate>
+        <div class="field"><label for="p-title">Titel</label><input id="p-title" autocomplete="off" value="${esc(draft.title)}"></div>
+        <div class="field"><label for="p-artist">Artiest</label><input id="p-artist" autocomplete="off" value="${esc(draft.artist)}"></div>
+        <div class="field"><label for="p-year">Jaartal</label><input id="p-year" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(draft.year)}"></div>
+        <div class="field" style="margin-bottom:0"><label>Van wie is het nummer?</label>
+          <div class="owners" id="p-owners">${st.owners.map(o => `<button type="button" data-o="${esc(o)}" class="${o === draft.owner ? 'on' : ''}">${esc(o)}</button>`).join('')}</div></div>
+      </form>
+      <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn – waar hoort dit nummer?</label>${tlHtml}</div>
+      <div class="saved" id="p-saved">${st.answer ? 'Opgeslagen ✓ – wacht op het antwoord' : ''}</div>`;
+    bindTop();
+    const queue = () => {
+      const el = $('p-saved'); el.textContent = 'Opslaan…'; el.className = 'saved';
+      clearTimeout(sendT);
+      sendT = setTimeout(() => link && link.send(Object.assign({ t:'answer', round:st.round }, draft)), 350);
+    };
+    [['p-title','title'],['p-artist','artist'],['p-year','year']].forEach(([id, k]) => $(id).addEventListener('input', e => {
+      if(k === 'year') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+      draft[k] = e.target.value; queue();
+    }));
+    $('p-form').addEventListener('submit', e => e.preventDefault());
+    $('p-owners').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      draft.owner = draft.owner === b.dataset.o ? '' : b.dataset.o;
+      $('p-owners').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.o === draft.owner));
+      queue();
+    }));
+    const markSlot = () => document.querySelectorAll('.slot').forEach(s => {
+      const on = +s.dataset.pos === draft.pos;
+      s.classList.toggle('on', on);
+      if(on) s.textContent = '🎵 Jouw kaart komt hier';
+      else s.textContent = +s.dataset.pos === 0 ? '⬆ Ouder dan alles – leg hier' : +s.dataset.pos === st.me.timeline.length ? '⬇ Nieuwer dan alles – leg hier' : 'Leg hier';
+    });
+    document.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => { draft.pos = +s.dataset.pos; markSlot(); queue(); }));
+    markSlot();
+  }
+
+  function renderResult(){
+    const r = st.result, c = r.song, g = r.guess || {};
+    const fresh = shownResult !== st.round; shownResult = st.round;
+    draftRound = -1;
+    const row = (k, label, yours, right) => `<div class="chk ${r.ok[k] ? 'y' : 'n'}"><span class="m">${r.ok[k] ? '✓' : '✗'}</span>
+      <span class="l">${label}</span><span class="g">${yours ? esc(yours) : '<i style="opacity:.6">niets ingevuld</i>'}</span></div>`;
+    const banner = {
+      first:['ok','🎁 Je eerste kaart – die krijg je altijd!'],
+      ok:['ok','🎉 Goed gelegd! Het kaartje staat in je tijdlijn'],
+      wrong:['bad','💨 Helaas, verkeerd gelegd – het kaartje gaat weg'],
+      none:['bad','💨 Geen plek gekozen – het kaartje gaat weg']
+    }[r.placed];
+    const kept = r.placed === 'first' || r.placed === 'ok';
+    const tl = st.me.timeline;
+    pw.innerHTML = topHtml() + `
+      <div class="p-round">Ronde ${st.round} · Antwoord</div>
+      <div class="res-card ${!kept && fresh ? 'gone' : ''}"><div class="flow"></div>
+        <div class="answer"><div class="artist">${esc(c.artist)}</div><div class="mid"><div class="year">${esc(c.year)}</div></div>
+          <div><div class="title">${esc(c.title)}</div><div class="owner">Van ${esc(c.owner)}</div></div></div>
+        <div class="pts ${r.pts ? '' : 'zero'}">+${r.pts}</div></div>
+      <div class="banner ${banner[0]}">${banner[1]}</div>
+      <div class="panel"><label style="margin-bottom:10px">Jouw antwoorden · ${r.pts} van 4 punten</label>
+        <div class="checks">${row('title','Titel',g.title)}${row('artist','Artiest',g.artist)}${row('year','Jaartal',g.year)}${row('owner','Van wie',g.owner)}</div>
+        ${!kept ? '<div class="mp-note" style="margin-top:8px">Je punten blijven wel staan.</div>' : ''}</div>
+      <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn (${tl.length} ${tl.length === 1 ? 'kaart' : 'kaarten'})</label>
+        <div class="tl">${tl.map(x => miniHtml(x, kept && x.round === st.round && fresh)).join('')}</div></div>
+      <div class="panel"><label style="margin-bottom:10px">Stand</label>${boardHtml()}</div>
+      <div class="saved">Wacht op het volgende nummer…</div>`;
+    bindTop();
+    if(fresh) window.scrollTo(0, 0);
+  }
+  function boardHtml(){
+    return `<ol class="board">${st.board.map((p, i) => `<li class="${p.pid === me.pid ? 'me' : ''}"><span class="r">${i + 1}</span>
+      <span class="nm">${esc(p.name)}</span><span class="sc">${p.score} pt</span><span class="cd">🃏 ${p.cards}</span></li>`).join('')}</ol>`;
+  }
+  function renderEnd(){
+    const rank = st.board.findIndex(p => p.pid === me.pid) + 1;
+    pw.innerHTML = topHtml() + `
+      <div class="waitbox" style="padding:24px 10px"><div class="disc"></div>
+        <div class="p-h" style="color:var(--text)">${rank === 1 ? '🏆 Gewonnen!' : 'Het spel is afgelopen'}</div>
+        <p>Je eindigde als <b style="color:var(--text)">${rank}e</b> met ${st.me.score} punten en ${st.me.timeline.length} kaarten.</p></div>
+      <div class="panel"><label style="margin-bottom:10px">Eindstand</label>${boardHtml()}</div>
+      <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn</label><div class="tl">${st.me.timeline.map(x => miniHtml(x)).join('')}</div></div>
+      <button class="btn btn-main" id="p-again" style="margin-top:16px">Nieuw spel meedoen</button>`;
+    bindTop();
+    if(link){ link.close(); link = null; }
+    $('p-again').onclick = () => { st = null; me.code = ''; saveMe(); joinScreen(); };
+  }
+
+  if(me.code && me.name) connect(); else joinScreen();
+}
+
+if(new URLSearchParams(location.search).has('speler')) playerApp();
+else { renderStart(); handleSpotifyCallback(); }
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
