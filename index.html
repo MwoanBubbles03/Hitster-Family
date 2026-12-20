@@ -12,6 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hitster">
+<script src="instellingen.js"></script>
 <style>
   :root{
     --aqua:#5fcfc9;
@@ -229,12 +230,13 @@
   .splink b{color:var(--aqua-soft);font-weight:600}
   .splink:hover{color:var(--text)}
   .steps{list-style:none;counter-reset:st;display:grid;gap:14px;margin:4px 0 18px}
-  .steps li{counter-increment:st;position:relative;padding-left:40px;font-size:14.5px;line-height:1.5;color:#dcd8ec}
+  .steps li{min-width:0;counter-increment:st;position:relative;padding-left:40px;font-size:14.5px;line-height:1.5;color:#dcd8ec}
   .steps li::before{content:counter(st);position:absolute;left:0;top:-1px;width:27px;height:27px;border-radius:50%;
     background:rgba(95,207,201,.16);color:var(--aqua-soft);font-weight:800;font-size:13px;display:grid;place-items:center}
   .steps a{color:var(--aqua-soft)}
   .steps b{color:#fff}
-  .copy{display:flex;gap:8px;margin-top:8px}
+  .copy{display:flex;gap:8px;margin-top:8px;min-width:0;max-width:100%}
+  .copy .btn{flex:none}
   .copy code{flex:1;min-width:0;font-size:13px;background:rgba(10,9,20,.5);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 11px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--aqua-soft)}
   .notice{font-size:14px;line-height:1.5;border-radius:14px;padding:12px 14px;margin-bottom:16px}
@@ -383,6 +385,7 @@
       <button data-mode="qr">QR-code<small>Zelf scannen</small></button>
     </div>
     <button class="splink" id="sp-settings"></button>
+    <button class="splink" id="lijst-settings"></button>
   </section>
 
   <!-- NUMMER TOEVOEGEN -->
@@ -393,6 +396,7 @@
       <span style="width:52px"></span>
     </div>
 
+    <button class="splink" id="lijst-status" style="margin:-8px auto 14px"></button>
     <form class="panel" id="add-form" novalidate>
       <div class="field">
         <label for="f-owner">Wie voegt het nummer toe? <span class="req">*</span></label>
@@ -424,6 +428,53 @@
       <label style="margin-bottom:10px">Lijsten per persoon</label>
       <div class="people" id="people"></div>
       <ul class="songs" id="songlist"></ul>
+    </div>
+  </section>
+
+  <!-- GEDEELDE LIJST -->
+  <section class="screen" id="s-lijst">
+    <div class="topbar">
+      <button class="back" data-go="start">← Terug</button>
+      <h2>Gedeelde lijst</h2>
+      <span style="width:52px"></span>
+    </div>
+    <div class="panel" id="lijst-on" style="display:none">
+      <div class="notice ok" id="lijst-ontxt"></div>
+      <div id="lijst-fix" style="display:none">
+        <label style="margin-bottom:8px">Laatste stap: zet de lijst aan voor álle apparaten</label>
+        <ol class="steps">
+          <li>Ga op github.com naar je repository en klik op <b>Add file</b> → <b>Create new file</b>.</li>
+          <li>Typ bovenaan als naam: <b>instellingen.js</b></li>
+          <li>Plak in het grote vak deze regel:
+            <div class="copy"><code id="lijst-js"></code><button type="button" class="btn btn-ghost btn-small" id="lijst-jscopy">Kopieer</button></div></li>
+          <li>Klik op <b>Commit changes</b> (twee keer). Na 1 à 2 minuten gebruikt iedereen de gedeelde lijst.</li>
+        </ol>
+      </div>
+      <label style="margin-top:6px">Familiewachtwoord op dit apparaat</label>
+      <div class="row" style="align-items:center">
+        <span id="lijst-pwtxt" style="color:var(--muted);font-size:14px"></span>
+        <button class="btn btn-ghost btn-small" id="lijst-pwforget" style="flex:none">Wachtwoord vergeten</button>
+      </div>
+      <button class="btn btn-ghost btn-small" id="lijst-refresh" style="width:100%;margin-top:14px">↻ Lijst nu bijwerken</button>
+    </div>
+    <div class="panel" id="lijst-setup">
+      <p style="color:#dcd8ec;font-size:14.5px;line-height:1.5;margin-bottom:16px">Met een gratis Google Spreadsheet kan iedereen nummers toevoegen en ziet iedereen dezelfde lijst. Dit stel je één keer in.</p>
+      <ol class="steps">
+        <li>Ga naar <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> (log in met je Google-account). Er opent een lege spreadsheet. Noem hem bijvoorbeeld "Familie Hitster lijst".</li>
+        <li>Klik in het menu op <b>Extensies</b> → <b>Apps Script</b>.</li>
+        <li>Haal alle tekst in het codevenster weg en plak deze code:
+          <div class="copy"><code>Script voor de gedeelde lijst</code><button type="button" class="btn btn-ghost btn-small" id="lijst-gscopy">Kopieer code</button></div>
+          Verander op regel 2 <b>kies-hier-jullie-wachtwoord</b> in jullie eigen familiewachtwoord (laat de aanhalingstekens staan) en klik op 💾 opslaan.</li>
+        <li>Klik rechtsboven op <b>Implementeren</b> → <b>Nieuwe implementatie</b>. Klik bij "Type selecteren" op het tandwieltje → <b>Web-app</b>. Kies bij <i>Uitvoeren als</i>: <b>Ik</b>, en bij <i>Wie heeft toegang</i>: <b>Iedereen</b>. Klik op <b>Implementeren</b>.</li>
+        <li>Google vraagt om toestemming: klik <b>Toegang autoriseren</b>, kies je account, klik op <b>Geavanceerd</b> → <b>Ga naar … (onveilig)</b> → <b>Toestaan</b>. Dat is normaal: het is je eigen script.</li>
+        <li>Kopieer de <b>URL van de web-app</b> (eindigt op <b>/exec</b>) en plak hem hieronder.</li>
+      </ol>
+      <div class="field">
+        <label for="lijst-url">URL van de web-app <span class="req">*</span></label>
+        <input id="lijst-url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+        <div class="err" id="e-lijsturl"></div>
+      </div>
+      <button class="btn btn-main" id="lijst-connect">Verbinden</button>
     </div>
   </section>
 
@@ -552,6 +603,20 @@
       <button class="btn btn-main" id="end-ok">Ja, spel klaar</button>
     </div>
   </div>
+</div>
+
+<!-- modal: familiewachtwoord -->
+<div class="modal" id="m-pw">
+  <form class="panel" id="pw-form" novalidate>
+    <h3>Familiewachtwoord</h3>
+    <p>Vul het familiewachtwoord in om nummers aan de gedeelde lijst toe te voegen. Je hoeft dit maar één keer te doen op dit apparaat.</p>
+    <div class="field"><label for="f-pw">Wachtwoord <span class="req">*</span></label>
+      <input id="f-pw" type="password" autocomplete="current-password"></div>
+    <div class="row">
+      <button type="button" class="btn btn-ghost" id="pw-cancel">Annuleren</button>
+      <button type="submit" class="btn btn-main">OK</button>
+    </div>
+  </form>
 </div>
 
 <!-- modal: apparaat kiezen -->
@@ -1862,10 +1927,16 @@ function save(){
   catch(e){ if(!memoryOnly){ memoryOnly=true; toast('Let op: deze browser kan niets bewaren, toevoegingen gaan verloren na sluiten.'); } }
 }
 
-function owners(){ return BASE_OWNERS.concat(store.extraOwners); }
+function owners(){
+  const out = [], seen = new Set();
+  const extra = (typeof shared !== 'undefined' && shared && sharedOn()) ? shared.categorieen : [];
+  BASE_OWNERS.concat(extra, store.extraOwners).forEach(o => { const k = o.toLowerCase(); if(!seen.has(k)){ seen.add(k); out.push(o); } });
+  return out;
+}
 function allSongs(){
   const rm = new Set(store.removed);
-  return BASE_SONGS.filter(s=>!rm.has(s.id)).concat(store.added);
+  const sh = (typeof shared !== 'undefined' && shared && sharedOn()) ? shared.nummers : [];
+  return BASE_SONGS.filter(s=>!rm.has(s.id)).concat(sh, store.added);
 }
 function isOn(o){ return !store.off.includes(o); }
 function playSongs(){ return allSongs().filter(s=>isOn(s.owner)); }
@@ -1882,8 +1953,137 @@ function show(name){
   if(name==='start') renderStart();
   if(name==='add') renderAdd();
   if(name==='spotify') renderSpotify();
+  if(name==='lijst') renderLijst();
+  if(name==='start'||name==='add') syncLijst();
+  lijstLinks();
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+
+/* ===== Gedeelde lijst (Google Spreadsheet) ===== */
+const GS_CODE = "// Familie Hitster – gedeelde nummerlijst\nconst WACHTWOORD = 'kies-hier-jullie-wachtwoord';   // <-- verander dit in jullie eigen familiewachtwoord\n\nfunction doGet() {\n  return uit(lees());\n}\n\nfunction doPost(e) {\n  const b = JSON.parse(e.postData.contents || '{}');\n  if (b.wachtwoord !== WACHTWOORD) return uit({ ok: false, fout: 'wachtwoord' });\n  if (b.actie === 'test') return uit(Object.assign({ ok: true }, lees()));\n  const lock = LockService.getScriptLock();\n  lock.waitLock(15000);\n  try {\n    const sh = blad('Nummers', ['ID', 'Persoon', 'Titel', 'Artiest', 'Jaar', 'Toegevoegd op']);\n    const cat = blad('Categorieën', ['Naam']);\n    const nummer = n => [String(n.id), String(n.persoon).slice(0, 40), String(n.titel).slice(0, 150), String(n.artiest).slice(0, 150), Number(n.jaar), new Date()];\n    if (b.actie === 'nummer') sh.appendRow(nummer(b));\n    else if (b.actie === 'categorie') voegCategorieToe(cat, b.naam);\n    else if (b.actie === 'verwijder') {\n      const v = sh.getDataRange().getValues();\n      for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(b.id)) sh.deleteRow(i + 1);\n    } else if (b.actie === 'bulk') {\n      (b.categorieen || []).forEach(c => voegCategorieToe(cat, c));\n      const rijen = (b.nummers || []).map(nummer);\n      if (rijen.length) sh.getRange(sh.getLastRow() + 1, 1, rijen.length, 6).setValues(rijen);\n    } else return uit({ ok: false, fout: 'onbekende actie' });\n    return uit(Object.assign({ ok: true }, lees()));\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction voegCategorieToe(cat, naam) {\n  naam = String(naam || '').trim().slice(0, 40);\n  if (!naam) return;\n  const bestaand = cat.getDataRange().getValues().slice(1).map(r => String(r[0]).trim().toLowerCase());\n  if (bestaand.indexOf(naam.toLowerCase()) === -1) cat.appendRow([naam]);\n}\n\nfunction blad(naam, kop) {\n  const ss = SpreadsheetApp.getActive();\n  let sh = ss.getSheetByName(naam);\n  if (!sh) { sh = ss.insertSheet(naam); sh.appendRow(kop); sh.setFrozenRows(1); }\n  return sh;\n}\n\nfunction lees() {\n  const sh = blad('Nummers', ['ID', 'Persoon', 'Titel', 'Artiest', 'Jaar', 'Toegevoegd op']);\n  const v = sh.getDataRange().getValues();\n  const nummers = [];\n  for (let i = 1; i < v.length; i++) {\n    const r = v[i];\n    if (!r[1] || !r[2]) continue;\n    if (!r[0]) { r[0] = 'rij-' + Utilities.getUuid().slice(0, 8); sh.getRange(i + 1, 1).setValue(r[0]); }  // zelf in het blad getypt\n    nummers.push({ id: String(r[0]), owner: String(r[1]).trim(), title: String(r[2]).trim(), artist: String(r[3]).trim(), year: Number(r[4]) });\n  }\n  const categorieen = blad('Categorieën', ['Naam']).getDataRange().getValues().slice(1).map(r => String(r[0]).trim()).filter(String);\n  return { nummers: nummers, categorieen: categorieen };\n}\n\nfunction uit(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+const LIJST_KEY = KEY + '.gedeeld';
+let shared = null, syncState = '', lastSync = 0, syncing = null;
+try{ shared = JSON.parse(localStorage.getItem(LIJST_KEY)); }catch(e){}
+const lijstVast = () => !!(window.HITSTER_LIJST || '').trim();
+function lijstUrl(){ return (window.HITSTER_LIJST || '').trim() || store.lijstUrl || ''; }
+const sharedOn = () => !!lijstUrl();
+function setShared(d){
+  shared = {
+    nummers:(d.nummers || []).map(n => ({ id:String(n.id), owner:String(n.owner || '').trim(), title:String(n.title || '').trim(),
+      artist:String(n.artist || '').trim(), year:+n.year, shared:true })).filter(n => n.owner && n.title && n.year),
+    categorieen:(d.categorieen || []).map(c => String(c).trim()).filter(Boolean)
+  };
+  try{ localStorage.setItem(LIJST_KEY, JSON.stringify(shared)); }catch(e){}
+}
+function refreshViews(){
+  if($('s-start').classList.contains('active')) renderStart();
+  if($('s-add').classList.contains('active')) renderAdd();
+  if($('s-lijst').classList.contains('active')) renderLijst();
+}
+function syncLijst(force){
+  if(!sharedOn()) return Promise.resolve();
+  if(!force && Date.now() - lastSync < 8000) return Promise.resolve();
+  if(syncing) return syncing;
+  const url = lijstUrl();
+  syncing = (async () => {
+    try{
+      const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+      const d = await r.json();
+      if(d && Array.isArray(d.nummers)){ setShared(d); lastSync = Date.now(); syncState = 'ok'; }
+      else syncState = 'fout';
+    }catch(e){ syncState = 'offline'; }
+    finally{ syncing = null; refreshViews(); }
+  })();
+  return syncing;
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') syncLijst(); });
+
+let pwResolve = null;
+function askPassword(){
+  return new Promise(res => {
+    pwResolve = res;
+    $('f-pw').value = ''; $('m-pw').classList.add('show');
+    setTimeout(() => $('f-pw').focus(), 50);
+  });
+}
+$('pw-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('f-pw').value; if(!v) return;
+  $('m-pw').classList.remove('show'); if(pwResolve) pwResolve(v); pwResolve = null;
+});
+$('pw-cancel').addEventListener('click', () => { $('m-pw').classList.remove('show'); if(pwResolve) pwResolve(null); pwResolve = null; });
+
+async function lijstPost(body, url){
+  url = url || lijstUrl();
+  let pw = store.lijstPw;
+  if(!pw){ pw = await askPassword(); if(!pw){ const e = new Error('Geannuleerd'); e.cancel = true; throw e; } }
+  let d;
+  try{
+    const r = await fetch(url, { method:'POST', body:JSON.stringify(Object.assign({ wachtwoord:pw }, body)) });
+    d = await r.json();
+  }catch(e){ throw new Error('Geen verbinding met de gedeelde lijst. Probeer het later opnieuw.'); }
+  if(d && d.fout === 'wachtwoord'){ store.lijstPw = ''; save(); throw new Error('Het familiewachtwoord klopt niet'); }
+  if(!d || !d.ok) throw new Error('Opslaan mislukt' + (d && d.fout ? ': ' + d.fout : ''));
+  if(store.lijstPw !== pw){ store.lijstPw = pw; save(); }
+  setShared(d); lastSync = Date.now(); syncState = 'ok';
+  if(body.actie !== 'bulk') await uploadLocal();
+  return d;
+}
+// nummers en categorieën die eerder alleen op dit apparaat stonden, gaan mee naar de gedeelde lijst
+async function uploadLocal(){
+  if(!sharedOn() || !store.lijstPw || (!store.added.length && !store.extraOwners.length)) return;
+  const nummers = store.added.map(s => ({ id:s.id, persoon:s.owner, titel:s.title, artiest:s.artist, jaar:s.year }));
+  const n = nummers.length;
+  await lijstPost({ actie:'bulk', nummers, categorieen:store.extraOwners.slice() });
+  store.added = []; store.extraOwners = []; save();
+  if(n) toast(`${n} ${n === 1 ? 'nummer' : 'nummers'} van dit apparaat toegevoegd aan de gedeelde lijst`);
+}
+
+function renderLijst(){
+  const on = sharedOn();
+  $('lijst-on').style.display = on ? 'block' : 'none';
+  $('lijst-setup').style.display = on ? 'none' : 'block';
+  if(on){
+    const n = shared ? shared.nummers.length : 0;
+    $('lijst-ontxt').textContent = (lijstVast() ? 'De gedeelde lijst staat aan voor iedereen ✓' : 'Verbonden op dit apparaat ✓') +
+      ` · ${n} ${n === 1 ? 'nummer' : 'nummers'} toegevoegd` + (syncState === 'offline' ? ' · nu geen verbinding' : '');
+    $('lijst-fix').style.display = lijstVast() ? 'none' : 'block';
+    $('lijst-js').textContent = 'window.HITSTER_LIJST = "' + lijstUrl() + '";';
+    $('lijst-pwtxt').textContent = store.lijstPw ? 'Ingesteld ✓' : 'Nog niet ingevuld (wordt gevraagd bij toevoegen)';
+    $('lijst-pwforget').style.display = store.lijstPw ? '' : 'none';
+  }
+}
+function lijstLinks(){
+  $('lijst-settings').innerHTML = sharedOn()
+    ? `Gedeelde lijst aan ✓ · <b>instellingen</b>`
+    : 'Samen nummers toevoegen? <b>Gedeelde lijst instellen</b>';
+  $('lijst-status').innerHTML = sharedOn()
+    ? (syncState === 'offline' ? '⚠️ Geen verbinding met de gedeelde lijst' : '🔄 Gedeelde lijst – iedereen ziet dezelfde nummers')
+    : 'Nummers worden alleen op dit apparaat bewaard · <b>Gedeelde lijst instellen</b>';
+}
+$('lijst-settings').addEventListener('click', () => show('lijst'));
+$('lijst-status').addEventListener('click', () => show('lijst'));
+$('lijst-refresh').addEventListener('click', () => { syncLijst(true).then(() => toast(syncState === 'ok' ? 'Lijst bijgewerkt' : 'Geen verbinding')); });
+$('lijst-pwforget').addEventListener('click', () => { store.lijstPw = ''; save(); renderLijst(); toast('Wachtwoord vergeten op dit apparaat'); });
+const copyText = t => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Gekopieerd'), () => toast('Kopiëren lukte niet, selecteer de tekst handmatig'));
+$('lijst-gscopy').addEventListener('click', () => copyText(GS_CODE));
+$('lijst-jscopy').addEventListener('click', () => copyText($('lijst-js').textContent));
+$('lijst-url').addEventListener('input', () => { $('lijst-url').classList.remove('invalid'); $('e-lijsturl').classList.remove('show'); });
+$('lijst-connect').addEventListener('click', async () => {
+  const url = $('lijst-url').value.trim();
+  const fail = msg => { $('lijst-url').classList.add('invalid'); $('e-lijsturl').textContent = msg; $('e-lijsturl').classList.add('show'); };
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(url)) return fail('Dit lijkt geen web-app-URL. Hij begint met https://script.google.com/ en eindigt op /exec.');
+  const btn = $('lijst-connect'); btn.disabled = true; btn.textContent = 'Verbinden…';
+  try{
+    await lijstPost({ actie:'test' }, url);           // controleert ook het wachtwoord
+    store.lijstUrl = url; save();
+    await uploadLocal();
+    toast('Verbonden met de gedeelde lijst! 🎉');
+    renderLijst();
+  }catch(e){ if(!e.cancel) fail(e.message === 'Het familiewachtwoord klopt niet' ? e.message + ' (zelfde als in het script op regel 2).' : 'Verbinden lukte niet. Controleer de URL en of je bij "Wie heeft toegang" Iedereen hebt gekozen.'); }
+  finally{ btn.disabled = false; btn.textContent = 'Verbinden'; }
+});
+
 
 /* ===== Start ===== */
 function renderStart(){
@@ -1946,11 +2146,19 @@ $('cat-form').addEventListener('submit',e=>{
   if(owners().some(o=>o.toLowerCase()===name.toLowerCase())){
     err.textContent=`"${name}" bestaat al.`; err.classList.add('show'); $('f-cat').classList.add('invalid'); return;
   }
-  store.extraOwners.push(name); save();
-  $('m-cat').classList.remove('show');
-  toast(`Categorie "${name}" toegevoegd`);
-  if(catFromForm || $('s-add').classList.contains('active')){ selectedOwner = name; renderAdd(); $('f-owner').value = name; }
-  else renderStart();
+  const done = () => {
+    $('m-cat').classList.remove('show');
+    toast(`Categorie "${name}" toegevoegd`);
+    if(catFromForm || $('s-add').classList.contains('active')){ selectedOwner = name; renderAdd(); $('f-owner').value = name; }
+    else renderStart();
+  };
+  if(sharedOn()){
+    const btn = $('cat-form').querySelector('[type=submit]'); btn.disabled = true;
+    lijstPost({ actie:'categorie', naam:name }).then(done, er => { if(!er.cancel){ err.textContent = er.message; err.classList.add('show'); } })
+      .finally(() => btn.disabled = false);
+    return;
+  }
+  store.extraOwners.push(name); save(); done();
 });
 
 /* ===== Nummer toevoegen ===== */
@@ -1971,7 +2179,8 @@ function renderList(){
   }).join('');
   $('people').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ selectedOwner=b.dataset.o; renderList(); }));
   const mine = songs.filter(s=>s.owner===selectedOwner);
-  const addedIds = new Set(store.added.map(s=>s.id));
+  const addedIds = new Set(store.added.map(s=>s.id).concat(sharedOn() && shared ? shared.nummers.map(s=>s.id) : []));
+  const localOnly = new Set(sharedOn() ? store.added.map(s=>s.id) : []);
   const ul = $('songlist');
   if(!mine.length){ ul.innerHTML = `<li class="empty" style="border:none;justify-content:center">Nog geen nummers voor ${esc(selectedOwner)}</li>`; return; }
   // nieuw toegevoegde nummers bovenaan
@@ -1980,11 +2189,15 @@ function renderList(){
     <li>
       <span class="yr">${esc(s.year)}</span>
       <span class="t"><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></span>
-      ${addedIds.has(s.id)?`<span class="new">nieuw</span><button class="del" title="Verwijderen" data-id="${s.id}">×</button>`:''}
+      ${addedIds.has(s.id)?`<span class="new">${localOnly.has(s.id)?'alleen hier':'nieuw'}</span><button class="del" title="Verwijderen" data-id="${esc(s.id)}">×</button>`:''}
     </li>`).join('');
   ul.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>{
-    const s = store.added.find(x=>x.id===b.dataset.id);
-    if(s && confirm(`"${s.title}" verwijderen uit de lijst van ${s.owner}?`)){
+    const s = allSongs().find(x=>x.id===b.dataset.id);
+    if(!s || !confirm(`"${s.title}" verwijderen uit de lijst van ${s.owner}?`)) return;
+    if(s.shared){
+      b.disabled = true;
+      lijstPost({ actie:'verwijder', id:s.id }).then(()=>{ renderList(); toast('Nummer verwijderd'); }, er=>{ b.disabled=false; if(!er.cancel) toast(er.message); });
+    }else{
       store.added = store.added.filter(x=>x.id!==s.id); save(); renderList(); toast('Nummer verwijderd');
     }
   }));
@@ -2016,13 +2229,24 @@ $('add-form').addEventListener('submit',e=>{
   if(first){ first.focus(); return; }
   const dup = allSongs().find(s=>s.owner===v.owner && s.title.toLowerCase()===v.title.toLowerCase() && s.artist.toLowerCase()===v.artist.toLowerCase());
   if(dup){ toast(`Dit nummer staat al in de lijst van ${v.owner}`); return; }
-  store.added.push({ id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), owner:v.owner, title:v.title, artist:v.artist, year:+v.year, added:Date.now() });
+  const id = 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const done = () => {
+    selectedOwner = v.owner;
+    ['f-title','f-artist','f-year'].forEach(id=>$(id).value='');
+    renderList();
+    toast(`"${v.title}" toegevoegd aan ${v.owner}`);
+    $('f-title').focus();
+  };
+  if(sharedOn()){
+    const btn = $('add-form').querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Opslaan…';
+    lijstPost({ actie:'nummer', id, persoon:v.owner, titel:v.title, artiest:v.artist, jaar:+v.year })
+      .then(done, er => { if(!er.cancel) toast(er.message); })
+      .finally(() => { btn.disabled = false; btn.textContent = 'Nummer opslaan'; });
+    return;
+  }
+  store.added.push({ id, owner:v.owner, title:v.title, artist:v.artist, year:+v.year, added:Date.now() });
   save();
-  selectedOwner = v.owner;
-  ['f-title','f-artist','f-year'].forEach(id=>$(id).value='');
-  renderList();
-  toast(`"${v.title}" toegevoegd aan ${v.owner}`);
-  $('f-title').focus();
+  done();
 });
 
 /* ===== QR-code ===== */
@@ -2756,6 +2980,7 @@ function playerApp(){
           <input id="pj-name" maxlength="20" autocomplete="off" placeholder="Bijv. Kyra" value="${esc(me.name || '')}"></div>
         <button class="btn btn-main">Meedoen</button>
       </form>
+      <p class="tip"><a href="./#toevoegen" style="color:var(--aqua-soft);font-weight:600">＋ Zelf een nummer toevoegen aan de lijst</a></p>
       ${standalone ? '' : `<p class="tip">Tip: zet deze app op je beginscherm.<br>iPhone: deelknop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p>`}`;
     $('pj').addEventListener('submit', e => {
       e.preventDefault();
@@ -2928,7 +3153,7 @@ function playerApp(){
 }
 
 if(new URLSearchParams(location.search).has('speler')) playerApp();
-else { renderStart(); handleSpotifyCallback(); }
+else { renderStart(); lijstLinks(); syncLijst(true); if(location.hash==='#toevoegen') show('add'); handleSpotifyCallback(); }
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
