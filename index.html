@@ -3807,7 +3807,7 @@ function playerApp(){
   saveMe();
   const pw = $('pw');
   let link = null, st = null, connected = false, status = '', retryT = null;
-  let view = '', viewRound = -1, draft = null, placePos = null, shownResult = -1, busy = false;
+  let view = '', viewRound = -1, draft = null, placePos = null, placeRound = -1, shownResult = -1, busy = false;
 
   /* ---------- meedoen ---------- */
   function joinScreen(err){
@@ -3975,6 +3975,7 @@ function playerApp(){
   function guessCard(){ const a = st.answer || {}; return { title:a.title, artist:a.artist, year:a.year, owner:a.owner }; }
   function renderPlace(){
     if(same('place')) { renderTop(); return; }
+    if(placeRound !== st.round){ placePos = null; placeRound = st.round; }   // nieuwe ronde: kaartje begint altijd onder de tijdlijn
     setView('place');
     const tl = st.me.timeline;
     if(placePos != null && placePos > tl.length) placePos = null;
