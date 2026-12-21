@@ -501,6 +501,22 @@
   .tc.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-5deg) scale(1.15);filter:drop-shadow(0 14px 24px rgba(0,0,0,.55));animation:none}
   body:has(.tc.ghost){user-select:none;-webkit-user-select:none}
 
+  /* ===== lichte weergave: zelfde uiterlijk, veel minder rekenwerk ===== */
+  .bg{background:
+      radial-gradient(55% 45% at 8% 4%, rgba(47,158,154,.30), transparent 70%),
+      radial-gradient(50% 45% at 96% 98%, rgba(93,69,150,.40), transparent 70%),
+      radial-gradient(30% 25% at 70% 55%, rgba(141,115,201,.10), transparent 70%),
+      radial-gradient(120% 90% at 50% 0%,#262143 0%,var(--night) 60%,#141225 100%)}
+  .bg span{display:none}
+  .front::before{animation:none}
+  .back-face .flow,.res-card .flow{filter:none;opacity:.95;animation:none}
+  .card.flipped .back-face .flow{animation:spin 16s linear infinite;will-change:transform}
+  .res-card .flow{animation:spin 16s linear infinite;will-change:transform}
+  .eq i,.player .eq i{height:100%;transform:scaleY(.22);transform-origin:bottom;will-change:transform}
+  @keyframes eq{0%,100%{transform:scaleY(.22)}50%{transform:scaleY(1)}}
+  .modal{backdrop-filter:none;background:rgba(8,7,16,.78)}
+  .verlabel{text-align:center;font-size:11px;color:#5d5878;margin-top:22px;letter-spacing:.5px}
+
   @media (prefers-reduced-motion:reduce){
     .bg span,.front::before,.back-face .flow,.logo .disc{animation:none}
     .card-inner{transition-duration:.01s}
@@ -550,6 +566,7 @@
     </div>
     <button class="splink" id="sp-settings"></button>
     <button class="splink" id="lijst-settings"></button>
+    <div class="verlabel">versie 22-12 00:33</div>
   </section>
 
   <!-- NUMMER TOEVOEGEN -->
@@ -2614,12 +2631,12 @@ function lookup(s){
 /* ===== Audio ===== */
 const audio = new Audio();
 audio.preload = 'auto';
-audio.loop = true;                    // fragment blijft doorlopen tot je op pauze drukt
+audio.loop = false;                   // herhalen alleen bij echte fragmenten (zie playUrl)
 let unlocked = false;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 function unlockAudio(){                       // telefoons staan geluid pas toe na een tik
   if(unlocked) return; unlocked = true;
-  try{ audio.src = SILENT; const p = audio.play(); if(p) p.catch(()=>{}); }catch(e){}
+  try{ audio.loop = false; audio.src = SILENT; const p = audio.play(); if(p) p.then(() => { if(audio.src === SILENT) audio.pause(); }).catch(()=>{}); }catch(e){}
 }
 const ICONS = {
   play:'<svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
@@ -2634,6 +2651,7 @@ function setPlayer(state, msg){
 }
 function playUrl(url){
   if(audio.src !== url){ audio.src = url; }
+  audio.loop = true;                    // fragment blijft doorlopen tot je op pauze drukt
   const p = audio.play();
   if(p) p.then(()=>{ if(!audio.paused && audio.src===url) setPlayer('playing'); }).catch(()=>setPlayer('paused'));
 }
@@ -3468,7 +3486,7 @@ const TASKS = [
 ];
 const taskOf = k => TASKS.find(t => t.k === k);
 function gMode(){ return (store.game && store.game.mode) || store.gameMode || 'points'; }
-function setBorder(color){ document.body.className = document.body.className.replace(/\bbz-\w+/g, '').trim(); if(color) document.body.classList.add('bz-' + color); }
+function setBorder(color){ const want = color ? 'bz-' + color : ''; const cur = (document.body.className.match(/\bbz-\w+/) || [''])[0]; if(cur === want) return; if(cur) document.body.classList.remove(cur); if(want) document.body.classList.add(want); }
 
 function needsPlace(p){ return p.timeline.length > 0 && p.timeline.length < TL_MAX; }
 function stepOf(pid){
@@ -3825,6 +3843,7 @@ function playerApp(){
         <button class="btn btn-main">Meedoen</button>
       </form>
       <p class="tip"><a href="./#toevoegen" style="color:var(--aqua-soft);font-weight:600">＋ Zelf een nummer toevoegen aan de lijst</a></p>
+      <div class="verlabel">versie 22-12 00:33</div>
       ${standalone ? '' : `<p class="tip">Tip: zet deze app op je beginscherm.<br>iPhone: deelknop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p>`}`;
     $('pj').addEventListener('submit', e => {
       e.preventDefault();
