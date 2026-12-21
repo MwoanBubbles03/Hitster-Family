@@ -2603,6 +2603,7 @@ function lookup(s){
 /* ===== Audio ===== */
 const audio = new Audio();
 audio.preload = 'auto';
+audio.loop = true;                    // fragment blijft doorlopen tot je op pauze drukt
 let unlocked = false;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 function unlockAudio(){                       // telefoons staan geluid pas toe na een tik
@@ -3055,7 +3056,7 @@ function randomInt(n){
 }
 function drawCard(){
   const pool = remaining();
-  if(!pool.length){ store.game.current = null; store.game.finished = true; save(); stopAudio(); showDone(); return; }
+  if(!pool.length){ store.game.current = null; store.game.finished = true; save(); showDone(); return; }
   let s = store.game.next && pool.find(x => x.id === store.game.next);
   if(!s) s = pool[randomInt(pool.length)];
   store.game.used.push(s.id);      // direct als gebruikt markeren: komt nooit twee keer
@@ -3221,7 +3222,6 @@ function doNext(){
   $('btn-next').disabled = true;
   setTimeout(() => { drawCard(); }, 480);
 }
-document.querySelector('#s-game [data-go]').addEventListener('click', stopAudio);
 
 /* ---- stoppen, podium en afsluiten ---- */
 function askEnd(){ $('m-end').classList.add('show'); }
@@ -3231,7 +3231,7 @@ $('end-cancel').addEventListener('click', () => $('m-end').classList.remove('sho
 $('end-ok').addEventListener('click', () => { $('m-end').classList.remove('show'); goPodium(); });
 function goPodium(){
   const g = store.game; if(!g) return;
-  stopAudio(); setBorder(null);
+  setBorder(null);                       // muziek stopt alleen via de pauzeknop
   g.phase = 'ended'; g.podium = podiumData(); save();
   mpBroadcast({ ended:true });
   show('podium'); renderPodium();
@@ -3252,7 +3252,7 @@ function closeGame(back){
   const g = store.game;
   if(back) store.played = [];
   else if(g) store.played = Array.from(new Set((store.played || []).concat(g.used)));
-  mpStop(); setBorder(null);
+  mpStop(); setBorder(null); stopAudio();   // spel afgesloten: nu pas stoppen
   store.game = null; save();
   $('m-cards').classList.remove('show');
   toast(back ? 'Alle kaarten doen weer mee 🎉' : 'Gespeelde kaarten worden de volgende keer overgeslagen');
@@ -3610,7 +3610,7 @@ function hostBuzz(pid, now){
   const avail = TASKS.filter(x => !(b.shown || []).includes(x.k));        // na een fout nooit dezelfde soort vraag
   const t = (avail.length ? avail : TASKS)[randomInt((avail.length ? avail : TASKS).length)];
   Object.assign(b, { open:false, winner:pid, task:t.k, partial:false, buzzAt:(now || Date.now()) - (g.roundStart || now || Date.now()) });
-  save(); pausePlayback(); mpBroadcast(); renderMp(); renderModebar(); hostUI();
+  save(); mpBroadcast(); renderMp(); renderModebar(); hostUI();   // muziek blijft gewoon doorspelen
 }
 function doPartial(){
   const g = store.game, b = g && g.buzz; if(!b || !b.winner) return;
@@ -3633,7 +3633,6 @@ function judge(ok){
     b.tried.push(b.winner); b.winner = null; b.task = null; b.partial = false;
     $('card').classList.remove('flipped'); setTimeout(() => { if(!$('card').classList.contains('flipped')) fillBack('full'); }, 450);
     b.open = g.phase === 'guess' && Object.keys(g.players).some(x => !b.tried.includes(x));
-    if(g.phase === 'guess') resumePlayback();                                           // muziek weer aan, de anderen mogen
   }
   save(); mpBroadcast(); renderMp(); renderModebar(); hostUI();
 }
@@ -3962,7 +3961,7 @@ function playerApp(){
     setView('answer');
     pw.innerHTML = topHtml() + `
       <div class="p-round">Ronde ${st.round} · stap 1 van 2</div>
-      <div class="listen"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><p>Luister naar het nummer. Elk goed antwoord is 1 punt.</p></div>
+      <div class="listen"><span style="font-size:22px">🎧</span><p>Luister naar het nummer. Elk goed antwoord is 1 punt.</p></div>
       <form class="panel" id="p-form" novalidate>
         <div class="field"><label for="p-title">Titel</label><input id="p-title" autocomplete="off" value="${esc(draft.title)}"></div>
         <div class="field"><label for="p-artist">Artiest</label><input id="p-artist" autocomplete="off" value="${esc(draft.artist)}"></div>
@@ -4131,7 +4130,7 @@ function playerApp(){
     pw.innerHTML = topHtml() + `
       <div class="p-round">Ronde ${st.round}</div>
       <div class="banner ok">🎯 ${st.turn ? esc(st.turn.name) + ' is aan de beurt' : 'Wachten op een team…'}</div>
-      <div class="listen"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><p>Luister mee en denk mee! Straks ben jij weer aan de beurt.</p></div>
+      <div class="listen"><span style="font-size:22px">🎧</span><p>Luister mee en denk mee! Straks ben jij weer aan de beurt.</p></div>
       <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn</label>${gridHtml(tlCards(st.me.timeline))}</div>
       <div class="panel"><label style="margin-bottom:10px">${boardTitle()}</label>${boardHtml()}</div>`;
     bindTop();
