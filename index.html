@@ -248,6 +248,9 @@
   .dev.on{border-color:var(--aqua);background:rgba(95,207,201,.12)}
   .dev small{display:block;color:var(--muted);font-size:12px}
   .dev .di{font-size:20px;width:26px;text-align:center}
+  .dev .del{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 8px;font:inherit;font-size:20px}
+  .dev .del:hover{color:var(--danger)}
+  #sp-accounts .btn{width:100%}
   .pstatus .lnk{background:none;border:none;font:inherit;color:#14121f;text-decoration:underline;cursor:pointer;font-weight:800}
 
   /* ---------- spelleider: spelers-paneel ---------- */
@@ -269,7 +272,8 @@
   .joinurl{font-size:12px;color:var(--muted);text-align:center;word-break:break-all;margin-bottom:14px}
 
   /* ---------- speler-app ---------- */
-  #p-app{display:none}
+  #p-app{display:none;overflow-x:clip}
+  html{overflow-x:hidden}
   body.player #p-app{display:block}
   body.player .wrap.host{display:none}
   .pw{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
@@ -340,6 +344,65 @@
     box-shadow:0 0 0 3px rgba(155,227,222,.3);animation:spin 6s linear infinite;position:relative}
   .waitbox .disc::after{content:"";position:absolute;inset:24px;border-radius:50%;background:linear-gradient(135deg,var(--aqua),var(--purple))}
   .tip{font-size:13px;color:var(--muted);line-height:1.45;text-align:center;margin-top:16px}
+
+  /* ---------- tijdlijn 5×2 ---------- */
+  .tlgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .tl-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;padding:0 2px;letter-spacing:.5px}
+  .tc{position:relative;aspect-ratio:3/4;perspective:700px;cursor:pointer;min-width:0}
+  .tc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.85,.3,1)}
+  .tc-f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;background:#0c0b14;
+    border:1.5px solid rgba(155,227,222,.28);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 0 0 1px rgba(185,166,230,.08);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:9px 3px 6px;overflow:hidden}
+  .tc-back{transform:rotateY(180deg);border-color:var(--aqua)}
+  .tc-a,.tc-t{font-size:8.5px;line-height:1.15;width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+  .tc-a{font-weight:700;color:#fff}
+  .tc-t{font-style:italic;color:#d9d5ea}
+  .tc-y{font-size:clamp(14px,4.6vw,20px);font-weight:900;letter-spacing:-.5px;
+    background:linear-gradient(180deg,#fff,var(--aqua-soft) 70%,var(--purple-soft));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tc-o{font-size:7.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+  .tc-p{position:absolute;top:-6px;right:-5px;z-index:3;min-width:19px;height:19px;padding:0 5px;border-radius:99px;display:grid;place-items:center;
+    font-size:10.5px;font-weight:800;color:#13111f;background:linear-gradient(120deg,var(--aqua-soft),var(--purple-soft));box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .tc-p.zero{background:#3a3555;color:var(--muted)}
+  .tc-tag{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);z-index:3;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+    background:var(--aqua);color:#13111f;padding:2px 7px;border-radius:99px;white-space:nowrap}
+  .tc.new .tc-f:first-child{border:2px dashed var(--aqua);background:linear-gradient(160deg,#122a30,#1d1838);box-shadow:0 0 0 3px rgba(95,207,201,.18),0 6px 16px rgba(0,0,0,.4)}
+  .tc.new{animation:pop .45s ease}
+  .tc.empty{border:1.5px dashed rgba(255,255,255,.1);border-radius:10px;cursor:default}
+  .tc.reveal .tc-p{opacity:0;transition:opacity .3s .6s}
+  .tc.reveal.flip .tc-in{transform:rotateY(180deg)}
+  .tc.reveal.flip .tc-p{opacity:1}
+  .tc.done .tc-f{border-color:var(--aqua)}
+  .tc.shake{animation:shake .5s ease}
+  .tc.fall{animation:fall .9s ease-in forwards}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-5px) rotate(-4deg)}40%{transform:translateX(5px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(3px)}}
+  @keyframes fall{to{transform:translateY(55vh) rotate(25deg);opacity:0}}
+  .intro{display:grid;place-items:center;padding:24px 0 10px;transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .5s}
+  .intro.shrink{transform:scale(.22) translateY(260px);opacity:0}
+  .bigcard{position:relative;width:min(70vw,270px);aspect-ratio:3/4;border-radius:22px;background:#0c0b14;border:2px dashed var(--aqua);
+    box-shadow:0 0 0 6px rgba(95,207,201,.12),0 22px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:26px 16px 22px}
+  .bigcard .tc-a{font-size:18px;-webkit-line-clamp:3}
+  .bigcard .tc-t{font-size:17px;-webkit-line-clamp:3}
+  .bigcard .tc-y{font-size:72px;letter-spacing:-3px}
+  .bigcard .tc-o{font-size:13px}
+  .bigcard .tc-tag{font-size:12px;bottom:-11px;padding:4px 12px}
+  .appear{animation:fade .4s ease}
+  .hint2{color:var(--muted);font-size:13.5px;margin:-6px 0 14px;line-height:1.4}
+  .chk .right{color:var(--aqua-soft);font-size:12.5px}
+  /* website: voortgang spelers */
+  .mp-list{display:grid;gap:7px;margin-top:12px}
+  .mp-row{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
+  .mp-row.off{opacity:.5}
+  .mp-row .nm{font-weight:700;min-width:64px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mp-row .sc{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:12.5px}
+  .mp-row .sc small{margin-left:1px}
+  .mp-steps{display:flex;gap:5px;flex-wrap:nowrap}
+  .mp-steps i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:#6f6a8c}
+  .mp-steps i.cur{color:var(--text);background:rgba(141,115,201,.25);animation:pulse 1.6s ease-in-out infinite}
+  .mp-steps i.on{background:rgba(95,207,201,.2);color:var(--aqua-soft)}
+  @keyframes pulse{50%{opacity:.55}}
+  .mp-res{font-size:12px;font-weight:700;color:var(--aqua-soft)}
+  .mp-res.bad{color:#f3c6cf}
+  .mp-note.allready{color:var(--aqua-soft);font-weight:700}
 
   @media (prefers-reduced-motion:reduce){
     .bg span,.front::before,.back-face .flow,.logo .disc{animation:none}
@@ -487,21 +550,36 @@
     </div>
 
     <div id="sp-connected" class="panel" style="display:none">
-      <div class="notice ok" id="sp-who">Gekoppeld met Spotify ✓</div>
-      <label>Waar moet de muziek afspelen?</label>
+      <label style="margin-bottom:8px">Gekoppelde Spotify-accounts</label>
+      <div class="devs" id="sp-accounts"></div>
+      <label style="margin-top:14px">Waar moet de muziek afspelen?</label>
       <p style="color:var(--muted);font-size:13.5px;line-height:1.45;margin-bottom:4px">Open de Spotify-app op je telefoon, laptop of speaker. Zie je hem niet? Speel daar kort iets af en tik op Vernieuwen.</p>
       <div class="devs" id="sp-devs"></div>
-      <div class="row">
-        <button class="btn btn-ghost btn-small" id="sp-refresh">↻ Vernieuwen</button>
-        <button class="btn btn-ghost btn-small" id="sp-logout">Ontkoppelen</button>
+      <button class="btn btn-ghost btn-small" id="sp-refresh" style="width:100%">↻ Vernieuwen</button>
+    </div>
+
+    <div id="sp-pair" class="panel" style="display:none;text-align:center">
+      <h3 style="font-size:19px;margin-bottom:6px" id="sp-pairtitle">Koppel Spotify met je telefoon</h3>
+      <p style="color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:14px">Scan de QR-code met de camera van je telefoon. Je logt in bij Spotify en tikt op <b>Akkoord</b>. Daarna is de website gekoppeld.</p>
+      <div class="joinqr" id="sp-qr"></div>
+      <div class="saved" id="sp-pairstatus">Wachten op je telefoon…</div>
+      <div class="notice" style="text-align:left;background:rgba(141,115,201,.12);border:1px solid rgba(185,166,230,.25);color:#dcd5f3;margin-top:14px;font-size:13.5px">
+        <b>Koppelt iemand anders zijn eigen Spotify Premium?</b> Voeg die persoon dan eerst toe op
+        <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener" style="color:var(--aqua-soft)">developer.spotify.com/dashboard</a>:
+        open jullie app → tabblad <b>User Management</b> → vul naam en het e-mailadres van hun Spotify-account in → <b>Add user</b>. Dat kan voor maximaal 5 personen.</div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-ghost btn-small" id="sp-here">Inloggen op dit apparaat</button>
+        <button class="btn btn-ghost btn-small" id="sp-pairclose" style="display:none">Klaar</button>
       </div>
+      <button class="splink" id="sp-changeid">Client ID wijzigen</button>
     </div>
 
     <div id="sp-setup" class="panel">
       <div class="notice warn" id="sp-filewarn" style="display:none">
         Je hebt de app nu als bestand geopend. Spotify-koppelen werkt alleen als de app online staat (een https-adres).
-        Zet het bestand eerst online, bijvoorbeeld met Netlify of GitHub Pages, en open het daar.
+        Zet het bestand eerst online, bijvoorbeeld met GitHub Pages, en open het daar.
       </div>
+      <p style="color:#dcd5f3;font-size:14px;line-height:1.5;margin-bottom:14px">Eenmalig: maak een gratis Spotify-app aan met het Premium-account van de eigenaar.</p>
       <ol class="steps">
         <li>Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> en log in met <b>jouw Spotify Premium-account</b>.</li>
         <li>Klik op <b>Create app</b>. Vul een naam in, bijvoorbeeld "Familie Hitster", en een korte beschrijving.</li>
@@ -515,7 +593,7 @@
         <input id="sp-client" autocomplete="off" spellcheck="false" placeholder="32 tekens, bijv. 4f2c9e…">
         <div class="err" id="e-client">Dit lijkt geen geldige Client ID (32 letters en cijfers).</div>
       </div>
-      <button class="btn btn-main" id="sp-login">Inloggen met Spotify</button>
+      <button class="btn btn-main" id="sp-login">Opslaan en verder</button>
     </div>
   </section>
 
@@ -1952,7 +2030,7 @@ function show(name){
   window.scrollTo(0,0);
   if(name==='start') renderStart();
   if(name==='add') renderAdd();
-  if(name==='spotify') renderSpotify();
+  if(name==='spotify') renderSpotify(); else if(typeof spPairStop==='function'){ spPairStop(); spPairOpen=false; }
   if(name==='lijst') renderLijst();
   if(name==='start'||name==='add') syncLijst();
   lijstLinks();
@@ -2388,43 +2466,150 @@ function redirectUri(){ return location.origin + location.pathname.replace(/inde
 function randStr(n){ const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, x => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[x % 62]).join(''); }
 function b64url(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 
-async function spLogin(){
-  const id = $('sp-client').value.trim();
-  if(!/^[a-f0-9]{32}$/i.test(id)){ $('sp-client').classList.add('invalid'); $('e-client').classList.add('show'); return; }
+function spClientId(){ return store.spClientId || store.sp.clientId || ''; }
+async function pkceStart(clientId, extra){
   const verifier = randStr(64), state = randStr(16);
   const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-  store.sp.clientId = id; store.sp.pkce = { verifier, state }; save();
-  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
-    response_type:'code', client_id:id, scope:SP_SCOPES, redirect_uri:redirectUri(),
-    code_challenge_method:'S256', code_challenge:challenge, state });
+  return { verifier, state, url:'https://accounts.spotify.com/authorize?' + new URLSearchParams(Object.assign({
+    response_type:'code', client_id:clientId, scope:SP_SCOPES, redirect_uri:redirectUri(),
+    code_challenge_method:'S256', code_challenge:challenge, state }, extra || {})) };
 }
-async function spTokenRequest(params){
+async function spLogin(){                                   // inloggen op dit apparaat zelf
+  const id = spClientId(); if(!id){ show('spotify'); return; }
+  const p = await pkceStart(id, { show_dialog:'true' });
+  store.spPkce = { verifier:p.verifier, state:p.state }; save();
+  location.href = p.url;
+}
+async function tokenFetch(clientId, params){
   const r = await fetch('https://accounts.spotify.com/api/token', {
     method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body:new URLSearchParams(Object.assign({ client_id:store.sp.clientId }, params)) });
+    body:new URLSearchParams(Object.assign({ client_id:clientId }, params)) });
   const d = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error_description || d.error || ('HTTP ' + r.status));
+  return d;
+}
+async function spTokenRequest(params){
+  const d = await tokenFetch(store.sp.clientId || spClientId(), params);
   store.sp.token = d.access_token; store.sp.exp = Date.now() + (d.expires_in || 3600) * 1000;
   if(d.refresh_token) store.sp.refresh = d.refresh_token;
-  save();
+  syncAccount(); save();
+}
+/* meerdere gekoppelde accounts; het actieve account staat in store.sp */
+function syncAccount(){
+  if(!store.sp || !store.sp.user) return;
+  const list = store.spAccounts || (store.spAccounts = []);
+  const a = list.find(x => x.user === store.sp.user);
+  const data = { user:store.sp.user, clientId:store.sp.clientId, refresh:store.sp.refresh, token:store.sp.token, exp:store.sp.exp };
+  if(a) Object.assign(a, data); else list.push(data);
+}
+function addAccount(acc){
+  store.spAccounts = (store.spAccounts || []).filter(x => x.user !== acc.user);
+  store.sp = { clientId:acc.clientId, refresh:acc.refresh, token:acc.token, exp:acc.exp, user:acc.user };
+  syncAccount();
+  store.mode = 'spotify'; save();
+}
+function useAccount(user){
+  const a = (store.spAccounts || []).find(x => x.user === user); if(!a) return;
+  if(store.sp && store.sp.user) syncAccount();
+  store.sp = { clientId:a.clientId, refresh:a.refresh, token:a.token, exp:a.exp, user:a.user };
+  save(); toast('Muziek via de Spotify van ' + a.user); renderSpotify();
 }
 async function handleSpotifyCallback(){
   const q = new URLSearchParams(location.search);
   if(!q.has('code') && !q.has('error')) return false;
   history.replaceState(null, '', location.pathname);
   show('spotify');
-  const pk = store.sp.pkce;
+  const pk = store.spPkce;
   if(q.get('error')){ toast('Koppelen geannuleerd'); return true; }
   if(!pk || pk.state !== q.get('state')){ toast('Koppelen mislukt, probeer het opnieuw'); return true; }
   try{
-    await spTokenRequest({ grant_type:'authorization_code', code:q.get('code'), redirect_uri:redirectUri(), code_verifier:pk.verifier });
-    store.sp.pkce = null; store.mode = 'spotify'; save();
-    toast('Spotify is gekoppeld! 🎉');
-    try{ const me = await spApi('/me'); store.sp.user = me.display_name || me.id; save(); }catch(e){}
+    const d = await tokenFetch(spClientId(), { grant_type:'authorization_code', code:q.get('code'), redirect_uri:redirectUri(), code_verifier:pk.verifier });
+    store.spPkce = null;
+    let user = 'Spotify';
+    try{
+      const r = await fetch('https://api.spotify.com/v1/me', { headers:{ Authorization:'Bearer ' + d.access_token } });
+      if(r.status === 403){ toast('Dit Spotify-account staat nog niet bij User Management in het dashboard'); renderSpotify(); return true; }
+      const me = await r.json(); user = me.display_name || me.id || user;
+    }catch(e){}
+    addAccount({ user, clientId:spClientId(), refresh:d.refresh_token, token:d.access_token, exp:Date.now() + (d.expires_in || 3600) * 1000 });
+    toast('Spotify van ' + user + ' is gekoppeld! 🎉');
   }catch(e){ toast('Koppelen mislukt: ' + e.message); }
   renderSpotify();
   return true;
 }
+
+/* ---- koppelen via QR-code: de telefoon logt in, de website krijgt de toegang ---- */
+let spPairNet = null, spPairCode = null, spPairOpen = false;
+function spPairStart(){
+  if(spPairNet) return;
+  spPairCode = 'SP' + randStr(6).toUpperCase();
+  spPairNet = Net.host(spPairCode, {
+    onStatus:s => { const el = $('sp-pairstatus'); if(el) el.textContent = s === 'open' ? 'Wachten op je telefoon…' : s === 'offline' ? 'Geen internetverbinding' : 'Verbinden…'; },
+    onData:(link, msg) => {
+      if(!msg) return;
+      if(msg.t === 'sppair-hello'){ const el = $('sp-pairstatus'); if(el) el.textContent = '📱 Telefoon verbonden – log in bij Spotify…'; return; }
+      if(msg.t !== 'sptoken' || !msg.refresh) return;
+      addAccount({ user:String(msg.user || 'Spotify').slice(0, 40), clientId:msg.clientId || spClientId(), refresh:msg.refresh, token:msg.token, exp:Date.now() + (msg.expiresIn || 3600) * 1000 });
+      link.send({ t:'spok', user:store.sp.user });
+      toast('Spotify van ' + store.sp.user + ' is gekoppeld! 🎉');
+      spPairStop(); spPairOpen = false; renderSpotify();
+    }
+  });
+}
+function spPairStop(){ if(spPairNet){ const n = spPairNet; spPairNet = null; setTimeout(() => n.close(), 1500); } }
+function spPairUrl(){ return redirectUri() + '?spkoppel=' + spPairCode + '&cid=' + spClientId() + (Net.local ? '&lokaal' : ''); }
+
+/* telefoon-kant */
+const PAIR_KEY = 'familieHitster.spkoppel';
+function phonePairScreen(html){ document.body.classList.add('player'); $('pw').innerHTML = `<div class="logo" style="margin-top:20px"><div class="disc"></div><h1>Spotify <em>koppelen</em></h1><p>aan Familie Hitster</p></div><div class="panel" style="margin-top:22px;text-align:center">${html}</div>`; }
+async function phonePairStart(){
+  const q = new URLSearchParams(location.search);
+  const pair = q.get('spkoppel'), cid = q.get('cid');
+  if(!/^SP[A-Z0-9]{6}$/.test(pair || '') || !/^[a-f0-9]{32}$/i.test(cid || '')){ phonePairScreen('<p>Deze koppel-link klopt niet. Scan de QR-code opnieuw.</p>'); return; }
+  if(q.has('lokaal')) sessionStorage.setItem('fh-lokaal', '1');
+  phonePairScreen(`<p style="font-size:15px;line-height:1.5;margin-bottom:18px">Je logt zo in bij Spotify en geeft toestemming om muziek af te spelen voor het Hitster-spel. Hiervoor is <b>Spotify Premium</b> nodig.</p>
+    <button class="btn btn-main" id="pp-go">Verder naar Spotify</button>`);
+  $('pp-go').onclick = async () => {
+    const p = await pkceStart(cid, { show_dialog:'true' });
+    try{ localStorage.setItem(PAIR_KEY, JSON.stringify({ pair, cid, verifier:p.verifier, state:p.state, t:Date.now() })); }catch(e){}
+    location.href = p.url;
+  };
+}
+async function phonePairFinish(){
+  const q = new URLSearchParams(location.search);
+  let pend = null; try{ pend = JSON.parse(localStorage.getItem(PAIR_KEY)); }catch(e){}
+  if(!pend || pend.state !== q.get('state')) return false;            // geen koppeling vanaf deze telefoon
+  history.replaceState(null, '', location.pathname);
+  localStorage.removeItem(PAIR_KEY);
+  if(q.get('error')){ phonePairScreen('<p>Koppelen geannuleerd. Scan de QR-code opnieuw als je het nog eens wilt proberen.</p>'); return true; }
+  phonePairScreen('<div class="spinner" style="margin:6px auto 14px;border-color:rgba(255,255,255,.15);border-top-color:var(--aqua)"></div><p id="pp-msg">Koppelen…</p>');
+  const msg = t => { const el = $('pp-msg'); if(el) el.innerHTML = t; };
+  let d, user = 'Spotify';
+  try{ d = await tokenFetch(pend.cid, { grant_type:'authorization_code', code:q.get('code'), redirect_uri:redirectUri(), code_verifier:pend.verifier }); }
+  catch(e){ phonePairScreen('<p>Inloggen bij Spotify is mislukt (' + esc(e.message) + '). Scan de QR-code opnieuw.</p>'); return true; }
+  try{
+    const r = await fetch('https://api.spotify.com/v1/me', { headers:{ Authorization:'Bearer ' + d.access_token } });
+    if(r.status === 403){ phonePairScreen('<p>Dit Spotify-account mag de app nog niet gebruiken.</p><p style="color:var(--muted);font-size:14px;margin-top:10px">Vraag de eigenaar om jou toe te voegen in het Spotify-dashboard onder <b>User Management</b> (naam + e-mailadres van je Spotify-account) en scan daarna opnieuw.</p>'); return true; }
+    const me = await r.json(); user = me.display_name || me.id || user;
+  }catch(e){}
+  msg('Ingelogd als <b>' + esc(user) + '</b>. Verbinden met de website…');
+  let done = false;
+  const link = Net.join(pend.pair, {
+    onStatus:s => {
+      if(s === 'open'){ link.send({ t:'sppair-hello' }); link.send({ t:'sptoken', user, clientId:pend.cid, refresh:d.refresh_token, token:d.access_token, expiresIn:d.expires_in }); }
+      if(s === 'notfound' && !done) msg('De website is niet gevonden. Staat het koppelscherm met de QR-code nog open? Scan dan opnieuw.');
+    },
+    onData:m => {
+      if(m && m.t === 'spok' && !done){
+        done = true; link.close();
+        phonePairScreen(`<div style="font-size:46px;margin-bottom:8px">✅</div><p style="font-size:16px;line-height:1.5">Gekoppeld! De website speelt nu muziek af via de Spotify van <b>${esc(user)}</b>.</p><p style="color:var(--muted);font-size:14px;margin-top:10px">Je kunt dit scherm sluiten.</p>`);
+      }
+    }
+  });
+  setTimeout(() => { if(!done) msg('Het lukt niet om de website te bereiken. Staat het koppelscherm nog open? Scan dan de QR-code opnieuw.'); }, 20000);
+  return true;
+}
+
 let refreshing = null;
 async function spToken(){
   const sp = store.sp;
@@ -2554,29 +2739,59 @@ $('mdev-refresh').addEventListener('click', () => renderDevs('m-devs'));
 
 /* instellingenscherm */
 function renderSpotify(){
-  const ok = spConnected();
+  const ok = spConnected(), hasId = !!spClientId();
+  const showPair = hasId && (!ok || spPairOpen) && isHttpPage() || hasId && Net.local && (!ok || spPairOpen);
   $('sp-connected').style.display = ok ? 'block' : 'none';
-  $('sp-setup').style.display = ok ? 'none' : 'block';
+  $('sp-setup').style.display = hasId ? 'none' : 'block';
+  $('sp-pair').style.display = showPair ? 'block' : 'none';
   $('sp-redirect').textContent = isHttpPage() ? redirectUri() : '(zet de app eerst online)';
   $('sp-filewarn').style.display = isHttpPage() ? 'none' : 'block';
-  $('sp-login').disabled = !isHttpPage(); $('sp-login').style.opacity = isHttpPage() ? 1 : .5;
-  if(store.sp.clientId && !$('sp-client').value) $('sp-client').value = store.sp.clientId;
+  if(spClientId() && !$('sp-client').value) $('sp-client').value = spClientId();
+  if(showPair){
+    spPairStart();
+    $('sp-qr').innerHTML = qrSvg(spPairUrl());
+    $('sp-pairtitle').textContent = ok ? 'Nog een Spotify-account koppelen' : 'Koppel Spotify met je telefoon';
+    $('sp-pairclose').style.display = ok ? '' : 'none';
+  }else spPairStop();
   if(ok){
-    $('sp-who').textContent = 'Gekoppeld met Spotify' + (store.sp.user ? ' als ' + store.sp.user : '') + ' ✓';
+    const list = store.spAccounts && store.spAccounts.length ? store.spAccounts : [{ user:store.sp.user || 'Spotify' }];
+    $('sp-accounts').innerHTML = list.map(a => {
+      const on = a.user === store.sp.user;
+      return `<div class="dev ${on ? 'on' : ''}" data-u="${esc(a.user)}"><span class="di">🎧</span><span style="flex:1">${esc(a.user)}<small>${on ? 'speelt nu de muziek' : 'tik om te gebruiken'}</small></span>
+        <button class="del" data-rm="${esc(a.user)}" title="Ontkoppelen" style="font-size:20px">×</button></div>`;
+    }).join('') + (spPairOpen ? '' : `<button class="btn btn-ghost btn-small" id="sp-addacc">＋ Nog iemand koppelen (QR-code)</button>`);
+    $('sp-accounts').querySelectorAll('.dev').forEach(el => el.addEventListener('click', e => {
+      if(e.target.dataset.rm) return;
+      if(el.dataset.u !== store.sp.user) useAccount(el.dataset.u);
+    }));
+    $('sp-accounts').querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => {
+      const u = b.dataset.rm;
+      store.spAccounts = (store.spAccounts || []).filter(x => x.user !== u);
+      if(store.sp.user === u){
+        const nx = store.spAccounts[0];
+        store.sp = nx ? { clientId:nx.clientId, refresh:nx.refresh, token:nx.token, exp:nx.exp, user:nx.user } : { clientId:store.sp.clientId };
+        if(!nx && store.mode === 'spotify') store.mode = 'app';
+      }
+      save(); toast('Spotify van ' + u + ' ontkoppeld'); renderSpotify();
+    }));
+    const add = $('sp-addacc'); if(add) add.onclick = () => { spPairOpen = true; renderSpotify(); };
     renderDevs('sp-devs');
   }
 }
-$('sp-login').addEventListener('click', spLogin);
+$('sp-login').addEventListener('click', () => {
+  const id = $('sp-client').value.trim();
+  if(!/^[a-f0-9]{32}$/i.test(id)){ $('sp-client').classList.add('invalid'); $('e-client').classList.add('show'); return; }
+  store.spClientId = id; save(); renderSpotify();
+});
+$('sp-here').addEventListener('click', spLogin);
+$('sp-pairclose').addEventListener('click', () => { spPairOpen = false; renderSpotify(); });
+$('sp-changeid').addEventListener('click', () => { store.spClientId = ''; if(store.sp) store.sp.clientId = store.sp.clientId; $('sp-client').value = ''; spPairStop(); $('sp-setup').style.display = 'block'; $('sp-pair').style.display = 'none'; });
 $('sp-client').addEventListener('input', () => { $('sp-client').classList.remove('invalid'); $('e-client').classList.remove('show'); });
 $('sp-copy').addEventListener('click', () => {
   const t = redirectUri();
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Gekopieerd'), () => toast('Selecteer en kopieer het adres handmatig'));
 });
 $('sp-refresh').addEventListener('click', () => renderDevs('sp-devs'));
-$('sp-logout').addEventListener('click', () => {
-  store.sp = { clientId:store.sp.clientId }; if(store.mode === 'spotify') store.mode = 'app'; save();
-  toast('Spotify ontkoppeld'); renderSpotify();
-});
 $('sp-settings').addEventListener('click', () => show('spotify'));
 
 /* ===== Spel ===== */
@@ -2719,7 +2934,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySele
    Met ?lokaal in het adres werkt het tussen tabbladen op één computer (om te testen).
    =================================================================== */
 const Net = (() => {
-  const local = new URLSearchParams(location.search).has('lokaal');
+  const local = new URLSearchParams(location.search).has('lokaal') || sessionStorage.getItem('fh-lokaal') === '1';
   const PREFIX = 'familiehitster-v1-';
   let peerLoad = null;
   function loadPeer(){
@@ -2849,6 +3064,9 @@ function mpStop(){
   for(const k in mpLinks) delete mpLinks[k];
   mpStatus = 'off';
 }
+const TL_MAX = 10;   // tijdlijn: 5 naast elkaar × 2 rijen
+function needsPlace(p){ return p.timeline.length > 0 && p.timeline.length < TL_MAX; }
+function stepOf(p, a){ if(!a || !a.done) return 'answer'; if(needsPlace(p) && !a.placed) return 'place'; return 'done'; }
 function mpOnData(link, msg){
   const g = store.game; if(!g || !msg) return;
   if(msg.t === 'hello' && msg.pid){
@@ -2858,16 +3076,22 @@ function mpOnData(link, msg){
     else p.name = name;
     mpLinks[msg.pid] = link; link.pid = msg.pid;
     save(); sendState(msg.pid); renderMp();
-  }else if(msg.t === 'answer'){
-    const pid = link.pid;
-    if(!pid || !g.players[pid] || msg.round !== g.round || g.phase !== 'guess') return;
+    return;
+  }
+  const pid = link.pid, p = pid && g.players[pid];
+  if(!p || msg.round !== g.round || g.phase !== 'guess') return;
+  const a = g.answers[pid];
+  if(msg.t === 'answer' && !(a && a.done)){
     g.answers[pid] = {
       title:String(msg.title || '').slice(0, 120), artist:String(msg.artist || '').slice(0, 120),
       year:String(msg.year || '').slice(0, 4), owner:String(msg.owner || '').slice(0, 40),
-      pos:Number.isInteger(msg.pos) ? msg.pos : null
+      done:true, placed:false, pos:null
     };
-    save(); link.send({ t:'ack', round:g.round }); renderMp();
-  }
+  }else if(msg.t === 'place' && a && a.done && !a.placed && needsPlace(p)
+           && Number.isInteger(msg.pos) && msg.pos >= 0 && msg.pos <= p.timeline.length){
+    a.pos = msg.pos; a.placed = true;
+  }else return;
+  save(); sendState(pid); renderMp();
 }
 function board(){
   const g = store.game;
@@ -2880,7 +3104,7 @@ function sendState(pid, extra){
   l.send(Object.assign({
     t:'state', round:g.round || 0, phase:g.phase || 'wait', owners:owners().filter(isOn),
     me:{ name:p.name, score:p.score, timeline:p.timeline },
-    answer:g.answers[pid] || null,
+    answer:g.answers[pid] || null, needsPlace:needsPlace(p),
     result:g.phase === 'reveal' && p.last && p.last.round === g.round ? p.last : null,
     board:board(), ended:false
   }, extra || {}));
@@ -2898,7 +3122,7 @@ function mpReveal(s){
     g.scored = g.round;
     const card = { title:s.title, artist:s.artist, year:+s.year, owner:s.owner };
     for(const pid in g.players){
-      const p = g.players[pid], a = g.answers[pid];
+      const p = g.players[pid], raw = g.answers[pid], a = raw && raw.done ? raw : null;
       const ok = {
         title:!!a && textOk(a.title, s.title),
         artist:!!a && textOk(a.artist, s.artist),
@@ -2908,15 +3132,17 @@ function mpReveal(s){
       const n = Object.values(ok).filter(Boolean).length;
       p.score += n;
       const c = Object.assign({ pts:n, round:g.round }, card);
-      let placed;
       const tl = p.timeline;
-      if(!tl.length){ tl.push(c); placed = 'first'; }                              // eerste kaart krijg je altijd
-      else if(a && Number.isInteger(a.pos) && a.pos >= 0 && a.pos <= tl.length){
-        const prev = tl[a.pos - 1], next = tl[a.pos];
-        if((!prev || prev.year <= c.year) && (!next || c.year <= next.year)){ tl.splice(a.pos, 0, c); placed = 'ok'; }
+      let placed, pos = null;
+      if(!tl.length){ tl.push(c); placed = 'first'; pos = 0; }                       // eerste kaart krijg je altijd
+      else if(tl.length >= TL_MAX) placed = 'full';
+      else if(a && a.placed && Number.isInteger(a.pos) && a.pos >= 0 && a.pos <= tl.length){
+        pos = a.pos;
+        const prev = tl[pos - 1], next = tl[pos];
+        if((!prev || prev.year <= c.year) && (!next || c.year <= next.year)){ tl.splice(pos, 0, c); placed = 'ok'; }
         else placed = 'wrong';
       }else placed = 'none';
-      p.last = { round:g.round, song:card, ok, pts:n, placed, guess:a || null };
+      p.last = { round:g.round, song:card, ok, pts:n, placed, pos, guess:a };
     }
   }
   save(); mpBroadcast(); renderMp();
@@ -2928,18 +3154,33 @@ function mpEnd(){
 }
 function renderMp(){
   const g = store.game;
-  if(!g){ return; }
+  if(!g) return;
   $('mp-codetxt').textContent = g.code || '····';
-  const list = board(), done = g.answers || {};
-  $('mp-list').innerHTML = list.map(p => `<span class="mp-p ${g.phase === 'guess' && done[p.pid] ? 'done' : ''}">
-      <span class="${mpLinks[p.pid] ? '' : 'off'}">${esc(p.name)}</span><span class="s">${p.score}</span>🃏${p.cards}${g.phase === 'guess' && done[p.pid] ? ' ✓' : ''}</span>`).join('');
+  const list = board(), ans = g.answers || {};
+  const rows = list.map(b => {
+    const p = g.players[b.pid], a = ans[b.pid], online = !!mpLinks[b.pid];
+    let right;
+    if(g.phase === 'reveal' && p.last && p.last.round === g.round){
+      const L = p.last;
+      const lay = { ok:'✓ goed gelegd', first:'🎁 eerste kaart', wrong:'✗ fout gelegd', none:'– niet gelegd', full:'tijdlijn vol' }[L.placed];
+      right = `<span class="mp-res ${L.placed === 'wrong' || L.placed === 'none' ? 'bad' : ''}">+${L.pts} · ${lay}</span>`;
+    }else{
+      const st = stepOf(p, a);
+      const s1 = st !== 'answer', s2 = st === 'done';
+      right = `<span class="mp-steps"><i class="${s1 ? 'on' : 'cur'}">✏️ Antwoord</i><i class="${s2 ? 'on' : s1 ? 'cur' : ''}">${needsPlace(p) ? '📍 Tijdlijn' : '🎁 Tijdlijn'}</i></span>`;
+    }
+    return `<div class="mp-row ${online ? '' : 'off'}"><span class="nm">${esc(b.name)}</span>${right}<span class="sc">${b.score}<small>pt</small> · 🃏${b.cards}</span></div>`;
+  });
+  $('mp-list').innerHTML = rows.join('');
+  const ready = list.filter(b => stepOf(g.players[b.pid], ans[b.pid]) === 'done').length;
   let note = '';
   if(!onlinePage()) note = 'Meespelen met telefoons werkt als de app online staat (bijv. via GitHub Pages).';
   else if(mpStatus === 'offline') note = 'Geen verbinding met internet – telefoons kunnen nu niet meedoen.';
   else if(mpStatus === 'wait') note = 'Verbinding herstellen…';
   else if(!list.length) note = 'Tik op Meedoen voor de QR-code. Iedereen raadt elke kaart en bouwt een eigen tijdlijn.';
-  else if(g.phase === 'guess') note = `${Object.keys(done).length} van ${list.length} spelers hebben ingevuld`;
+  else if(g.phase === 'guess') note = ready === list.length ? '🎉 Iedereen is klaar – laat het antwoord zien!' : `${ready} van ${list.length} spelers klaar`;
   $('mp-note').textContent = note;
+  $('mp-note').className = 'mp-note' + (g.phase === 'guess' && list.length && ready === list.length ? ' allready' : '');
   $('mp-note').style.display = note ? 'block' : 'none';
   $('mp-code').style.display = onlinePage() ? '' : 'none';
 }
@@ -2965,10 +3206,13 @@ function playerApp(){
   const saveMe = () => { try{ PS.setItem(PK, JSON.stringify(me)); }catch(e){} };
   saveMe();
   const pw = $('pw');
-  let link = null, st = null, connected = false, status = '', draft = null, draftRound = -1, sendT = null, retryT = null, shownResult = -1;
+  let link = null, st = null, connected = false, status = '', retryT = null;
+  let view = '', viewRound = -1, draft = null, placePos = null, shownResult = -1, busy = false;
 
+  /* ---------- meedoen ---------- */
   function joinScreen(err){
     if(link){ link.close(); link = null; }
+    view = 'join';
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     pw.innerHTML = `
       <div class="logo" style="margin-top:20px"><div class="disc"></div><h1>Familie <em>Hitster</em></h1><p>Doe mee met je telefoon</p></div>
@@ -2994,7 +3238,7 @@ function playerApp(){
   function connect(){
     clearTimeout(retryT);
     if(link) link.close();
-    status = 'connecting'; render();
+    status = 'connecting'; view = ''; render();
     link = Net.join(me.code, {
       onStatus:s => {
         status = s; connected = s === 'open';
@@ -3006,9 +3250,8 @@ function playerApp(){
       },
       onData:d => {
         if(!d) return;
-        if(d.t === 'ack'){ if(st && d.round === st.round){ const el = $('p-saved'); if(el){ el.textContent = 'Opgeslagen ✓ – wacht op het antwoord'; el.className = 'saved ok'; } } return; }
         if(d.t === 'rehello'){ if(me.name) link.send({ t:'hello', pid:me.pid, name:me.name }); return; }
-        if(d.t === 'state'){ st = d; render(); }
+        if(d.t === 'state'){ st = d; busy = false; render(); }
       }
     });
   }
@@ -3016,55 +3259,82 @@ function playerApp(){
     if(document.visibilityState === 'visible' && link && !link.isOpen()) link.reconnect();
   });
 
+  /* ---------- bovenbalk ---------- */
   function topHtml(){
     const s = st && st.me;
     return `<div class="p-top" id="p-top">
       <div class="p-me"><i class="conn ${connected ? 'ok' : ''}"></i><span>${esc(me.name || '')}</span></div>
-      <div class="p-score">${s ? `<span class="chip">⭐ <b>${s.score}</b></span><span class="chip">🃏 <b>${s.timeline.length}</b></span>` : ''}
+      <div class="p-score">${s ? `<span class="chip">⭐ <b>${s.score}</b></span><span class="chip">🃏 <b>${s.timeline.length}</b>/${TL_MAX}</span>` : ''}
         <button class="chip" id="p-leave" style="cursor:pointer">✕</button></div></div>`;
   }
-  function renderTop(){
-    const t = $('p-top'); if(!t) return;
-    t.outerHTML = topHtml(); bindTop();
-  }
-  function bindTop(){
-    $('p-leave').onclick = () => { if(confirm('Spel verlaten?')){ st = null; joinScreen(); } };
-  }
-  const miniHtml = (c, isNew) => `<div class="mini ${isNew ? 'new' : ''}"><div class="y">${esc(c.year)}</div>
-      <div class="tx"><b>${esc(c.title)}</b><span>${esc(c.artist)} · van ${esc(c.owner)}</span></div>
-      <div class="pts ${c.pts ? '' : 'zero'}">${c.pts}</div></div>`;
+  function renderTop(){ const t = $('p-top'); if(!t) return; t.outerHTML = topHtml(); bindTop(); }
+  function bindTop(){ $('p-leave').onclick = () => ask('Wil je het spel verlaten?', 'Verlaten').then(y => { if(y){ st = null; joinScreen(); } }); }
 
+  /* ---------- bevestigen (eigen venster) ---------- */
+  function ask(text, yes){
+    return new Promise(res => {
+      const m = document.createElement('div');
+      m.className = 'modal show';
+      m.innerHTML = `<div class="panel"><h3>${text}</h3><div class="row" style="margin-top:16px">
+        <button class="btn btn-ghost" data-v="0">Nee</button><button class="btn btn-main" data-v="1">${yes || 'Ja'}</button></div></div>`;
+      document.body.appendChild(m);
+      m.querySelectorAll('button').forEach(b => b.onclick = () => { m.remove(); res(b.dataset.v === '1'); });
+    });
+  }
+
+  /* ---------- kaartjes ---------- */
+  const faceHtml = (c, guess) => `
+    <div class="tc-a">${esc(c.artist || (guess ? '?' : ''))}</div>
+    <div class="tc-y">${esc(c.year || '?')}</div>
+    <div class="tc-t">${esc(c.title || (guess ? '?' : ''))}</div>
+    <div class="tc-o">${c.owner ? 'van ' + esc(c.owner) : ''}</div>`;
+  function cardHtml(c, opts = {}){
+    if(opts.empty) return `<div class="tc empty"><span>${opts.label || ''}</span></div>`;
+    const back = opts.back ? `<div class="tc-f tc-back">${faceHtml(opts.back)}</div>` : '';
+    return `<div class="tc ${opts.cls || ''}" data-i="${opts.i == null ? '' : opts.i}">
+      <div class="tc-in"><div class="tc-f">${faceHtml(c, opts.guess)}</div>${back}</div>
+      ${opts.pts != null ? `<span class="tc-p ${opts.pts ? '' : 'zero'}">${opts.pts}</span>` : ''}
+      ${opts.tag ? `<span class="tc-tag">${opts.tag}</span>` : ''}</div>`;
+  }
+  // tijdlijn-raster: 5 naast elkaar, 2 rijen
+  function gridHtml(items, id){
+    let h = `<div class="tlgrid" id="${id || ''}">`;
+    items.forEach((it, i) => h += it);
+    for(let i = items.length; i < TL_MAX; i++) h += cardHtml(null, { empty:true, label:i === items.length ? '' : '' });
+    return h + '</div><div class="tl-axis"><span>◀ oud</span><span>nieuw ▶</span></div>';
+  }
+  const tlCards = (tl, skipRound) => tl.filter(c => c.round !== skipRound).map((c, i) => cardHtml(c, { pts:c.pts, i }));
+
+  /* ---------- weergave kiezen ---------- */
   function render(){
+    if(view === 'join') return;
     if(!st){
       pw.innerHTML = topHtml() + `<div class="waitbox"><div class="disc"></div>${
         status === 'open' ? 'Verbonden! Wachten op het spel…' : status === 'offline' ? 'Geen verbinding – opnieuw proberen…' : 'Verbinden met spel ' + esc(me.code) + '…'}</div>`;
-      bindTop(); return;
+      bindTop(); view = 'wait'; return;
     }
     if(st.ended) return renderEnd();
-    if(st.phase === 'reveal' && st.result) return renderResult();
-    if(st.phase === 'guess') return renderGuess();
-    pw.innerHTML = topHtml() + `<div class="waitbox"><div class="disc"></div>Wacht op het volgende nummer…</div>`;
-    bindTop();
-  }
-
-  function renderGuess(){
-    if(draftRound === st.round && $('p-form')){ renderTop(); return; }   // niet opnieuw opbouwen tijdens typen
-    draftRound = st.round;
-    draft = Object.assign({ title:'', artist:'', year:'', owner:'', pos:null }, st.answer || {});
-    const tl = st.me.timeline;
-    let tlHtml;
-    if(!tl.length) tlHtml = `<div class="notice ok" style="margin:0">🎁 Je eerste kaart krijg je altijd! Hij komt vanzelf in je tijdlijn.</div>`;
-    else{
-      tlHtml = '<div class="tl" id="p-tl">';
-      for(let i = 0; i <= tl.length; i++){
-        tlHtml += `<button type="button" class="slot" data-pos="${i}">${i === 0 ? '⬆ Ouder dan alles – leg hier' : i === tl.length ? '⬇ Nieuwer dan alles – leg hier' : 'Leg hier'}</button>`;
-        if(i < tl.length) tlHtml += miniHtml(tl[i]);
-      }
-      tlHtml += '</div>';
+    if(st.phase === 'reveal' && st.result) return renderReveal();
+    if(st.phase === 'guess'){
+      const a = st.answer;
+      if(!a || !a.done) return renderAnswer();
+      if(st.needsPlace && !a.placed) return renderPlace();
+      return renderDone();
     }
+    pw.innerHTML = topHtml() + `<div class="waitbox"><div class="disc"></div>Wacht op het volgende nummer…</div>`;
+    bindTop(); view = 'wait';
+  }
+  const same = v => view === v && viewRound === st.round;
+  function setView(v){ view = v; viewRound = st.round; }
+
+  /* ---------- stap 1: antwoorden ---------- */
+  function renderAnswer(){
+    if(same('answer')){ renderTop(); return; }
+    if(viewRound !== st.round){ draft = { title:'', artist:'', year:'', owner:'' }; placePos = null; }
+    setView('answer');
     pw.innerHTML = topHtml() + `
-      <div class="p-round">Ronde ${st.round}</div>
-      <div class="listen"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><p>Luister naar het nummer en vul in wat je denkt. Elk goed antwoord is 1 punt.</p></div>
+      <div class="p-round">Ronde ${st.round} · stap 1 van 2</div>
+      <div class="listen"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><p>Luister naar het nummer. Elk goed antwoord is 1 punt.</p></div>
       <form class="panel" id="p-form" novalidate>
         <div class="field"><label for="p-title">Titel</label><input id="p-title" autocomplete="off" value="${esc(draft.title)}"></div>
         <div class="field"><label for="p-artist">Artiest</label><input id="p-artist" autocomplete="off" value="${esc(draft.artist)}"></div>
@@ -3072,77 +3342,156 @@ function playerApp(){
         <div class="field" style="margin-bottom:0"><label>Van wie is het nummer?</label>
           <div class="owners" id="p-owners">${st.owners.map(o => `<button type="button" data-o="${esc(o)}" class="${o === draft.owner ? 'on' : ''}">${esc(o)}</button>`).join('')}</div></div>
       </form>
-      <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn – waar hoort dit nummer?</label>${tlHtml}</div>
-      <div class="saved" id="p-saved">${st.answer ? 'Opgeslagen ✓ – wacht op het antwoord' : ''}</div>`;
+      <button class="btn btn-main" id="p-submit" style="margin-top:16px">Antwoorden inleveren</button>`;
     bindTop();
-    const queue = () => {
-      const el = $('p-saved'); el.textContent = 'Opslaan…'; el.className = 'saved';
-      clearTimeout(sendT);
-      sendT = setTimeout(() => link && link.send(Object.assign({ t:'answer', round:st.round }, draft)), 350);
-    };
     [['p-title','title'],['p-artist','artist'],['p-year','year']].forEach(([id, k]) => $(id).addEventListener('input', e => {
       if(k === 'year') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
-      draft[k] = e.target.value; queue();
+      draft[k] = e.target.value;
     }));
     $('p-form').addEventListener('submit', e => e.preventDefault());
     $('p-owners').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       draft.owner = draft.owner === b.dataset.o ? '' : b.dataset.o;
       $('p-owners').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.o === draft.owner));
-      queue();
     }));
-    const markSlot = () => document.querySelectorAll('.slot').forEach(s => {
-      const on = +s.dataset.pos === draft.pos;
-      s.classList.toggle('on', on);
-      if(on) s.textContent = '🎵 Jouw kaart komt hier';
-      else s.textContent = +s.dataset.pos === 0 ? '⬆ Ouder dan alles – leg hier' : +s.dataset.pos === st.me.timeline.length ? '⬇ Nieuwer dan alles – leg hier' : 'Leg hier';
+    $('p-submit').addEventListener('click', async () => {
+      if(busy) return;
+      const empty = ['title','artist','year','owner'].filter(k => !String(draft[k]).trim()).length;
+      const y = await ask(empty ? `Je hebt ${empty} van de 4 vragen niet ingevuld. Toch inleveren?` : 'Antwoorden inleveren?', 'Ja, inleveren');
+      if(!y || !st || st.phase !== 'guess') return;
+      busy = true; $('p-submit').disabled = true; $('p-submit').textContent = 'Inleveren…';
+      link && link.send(Object.assign({ t:'answer', round:st.round }, draft));
+      setTimeout(() => { if(busy){ busy = false; const b = $('p-submit'); if(b){ b.disabled = false; b.textContent = 'Antwoorden inleveren'; } toast('Niet verbonden – probeer opnieuw'); } }, 6000);
     });
-    document.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => { draft.pos = +s.dataset.pos; markSlot(); queue(); }));
-    markSlot();
   }
 
-  function renderResult(){
+  /* ---------- stap 2: plaatsen op de tijdlijn ---------- */
+  function guessCard(){ const a = st.answer || {}; return { title:a.title, artist:a.artist, year:a.year, owner:a.owner }; }
+  function renderPlace(){
+    if(same('place')) { renderTop(); return; }
+    setView('place');
+    const tl = st.me.timeline;
+    if(placePos == null || placePos > tl.length) placePos = tl.length;
+    pw.innerHTML = topHtml() + `
+      <div class="p-round">Ronde ${st.round} · stap 2 van 2</div>
+      <div class="intro" id="p-intro"><div class="bigcard">${faceHtml(guessCard(), true)}<span class="tc-tag">jouw antwoord</span></div></div>
+      <div id="p-placewrap" style="display:none">
+        <div class="p-h">Waar hoort jouw kaart?</div>
+        <p class="hint2">Tik op een kaartje om jouw kaart ervóór te leggen, of schuif met de pijlen.</p>
+        <div id="p-grid"></div>
+        <div class="row" style="margin:12px 0 4px">
+          <button class="btn btn-ghost" id="p-left">◀ Eerder</button><button class="btn btn-ghost" id="p-right">Later ▶</button>
+        </div>
+        <div class="saved" id="p-between"></div>
+        <button class="btn btn-main" id="p-place" style="margin-top:10px">Plaatsing inleveren</button>
+      </div>`;
+    bindTop();
+    const draw = () => {
+      const items = tl.map((c, i) => cardHtml(c, { pts:c.pts, i }));
+      items.splice(placePos, 0, cardHtml(guessCard(), { cls:'new', guess:true, tag:'jij' }));
+      $('p-grid').innerHTML = gridHtml(items);
+      $('p-grid').querySelectorAll('.tc[data-i]').forEach(el => { if(el.dataset.i !== '') el.onclick = () => { placePos = +el.dataset.i; draw(); }; });
+      $('p-grid').querySelectorAll('.tc.empty').forEach(el => el.onclick = () => { placePos = tl.length; draw(); });
+      const prev = tl[placePos - 1], next = tl[placePos];
+      $('p-between').textContent = !prev ? `Ouder dan ${next.title} (${next.year})` : !next ? `Nieuwer dan ${prev.title} (${prev.year})` : `Tussen ${prev.year} en ${next.year}`;
+      $('p-left').disabled = placePos === 0; $('p-right').disabled = placePos === tl.length;
+    };
+    $('p-left').onclick = () => { if(placePos > 0){ placePos--; draw(); } };
+    $('p-right').onclick = () => { if(placePos < tl.length){ placePos++; draw(); } };
+    $('p-place').onclick = async () => {
+      if(busy) return;
+      const y = await ask('Plaatsing inleveren? ' + $('p-between').textContent + '.', 'Ja, inleveren');
+      if(!y || !st || st.phase !== 'guess') return;
+      busy = true; $('p-place').disabled = true; $('p-place').textContent = 'Inleveren…';
+      link && link.send({ t:'place', round:st.round, pos:placePos });
+      setTimeout(() => { if(busy){ busy = false; const b = $('p-place'); if(b){ b.disabled = false; b.textContent = 'Plaatsing inleveren'; } toast('Niet verbonden – probeer opnieuw'); } }, 6000);
+    };
+    draw();
+    // eerst 2 seconden je eigen kaart groot, dan krimpt hij in de tijdlijn
+    setTimeout(() => { const i = $('p-intro'); if(i) i.classList.add('shrink'); }, 2000);
+    setTimeout(() => {
+      const i = $('p-intro'), w = $('p-placewrap'); if(!i || !w) return;
+      i.style.display = 'none'; w.style.display = 'block'; w.classList.add('appear');
+    }, 2550);
+  }
+
+  /* ---------- klaar: wachten op antwoord ---------- */
+  function renderDone(){
+    if(same('done')){ renderTop(); return; }
+    setView('done');
+    const tl = st.me.timeline, a = st.answer || {};
+    const items = tl.map((c, i) => cardHtml(c, { pts:c.pts, i }));
+    let msg;
+    if(!tl.length){ items.push(cardHtml(guessCard(), { cls:'new', guess:true, tag:'jij' })); msg = '🎁 Je eerste kaart krijg je altijd!'; }
+    else if(tl.length >= TL_MAX) msg = '🏆 Je tijdlijn is vol! Je verdient nog wel punten met je antwoorden.';
+    else{ items.splice(a.pos, 0, cardHtml(guessCard(), { cls:'new', guess:true, tag:'jij' })); msg = 'Kaart geplaatst ✓'; }
+    pw.innerHTML = topHtml() + `
+      <div class="p-round">Ronde ${st.round} · ingeleverd</div>
+      <div class="banner ok">${msg}</div>
+      ${gridHtml(items)}
+      <div class="waitbox" style="padding:22px 10px"><div class="disc" style="width:46px;height:46px;margin-bottom:12px"></div>Wacht tot het antwoord op de website wordt getoond…</div>`;
+    bindTop();
+  }
+
+  /* ---------- onthullen ---------- */
+  function renderReveal(){
     const r = st.result, c = r.song, g = r.guess || {};
     const fresh = shownResult !== st.round; shownResult = st.round;
-    draftRound = -1;
-    const row = (k, label, yours, right) => `<div class="chk ${r.ok[k] ? 'y' : 'n'}"><span class="m">${r.ok[k] ? '✓' : '✗'}</span>
-      <span class="l">${label}</span><span class="g">${yours ? esc(yours) : '<i style="opacity:.6">niets ingevuld</i>'}</span></div>`;
+    setView('reveal');
+    const kept = r.placed === 'first' || r.placed === 'ok';
+    const tried = r.placed === 'first' || r.placed === 'ok' || r.placed === 'wrong';
+    const final = Object.assign({ round:st.round }, c);
+    // tijdlijn vóór deze ronde + de gelegde kaart (eerst met jouw antwoorden)
+    const before = st.me.timeline.filter(x => x.round !== st.round);
+    const items = before.map((x, i) => cardHtml(x, { pts:x.pts, i }));
+    if(tried){
+      const guess = { title:g.title, artist:g.artist, year:g.year, owner:g.owner };
+      items.splice(r.pos, 0, fresh
+        ? cardHtml(guess, { cls:'new reveal', guess:true, back:final, pts:r.pts })
+        : (kept ? cardHtml(final, { cls:'new done', pts:r.pts }) : ''));
+    }
     const banner = {
       first:['ok','🎁 Je eerste kaart – die krijg je altijd!'],
-      ok:['ok','🎉 Goed gelegd! Het kaartje staat in je tijdlijn'],
+      ok:['ok','🎉 Goed gelegd! Het kaartje blijft liggen'],
       wrong:['bad','💨 Helaas, verkeerd gelegd – het kaartje gaat weg'],
-      none:['bad','💨 Geen plek gekozen – het kaartje gaat weg']
+      none:['bad','💨 Niet gelegd – het kaartje gaat weg'],
+      full:['ok','🏆 Je tijdlijn is al vol!']
     }[r.placed];
-    const kept = r.placed === 'first' || r.placed === 'ok';
-    const tl = st.me.timeline;
+    const row = (k, label, yours, right) => `<div class="chk ${r.ok[k] ? 'y' : 'n'}"><span class="m">${r.ok[k] ? '✓' : '✗'}</span>
+      <span class="l">${label}</span><span class="g">${yours ? esc(yours) : '<i style="opacity:.6">niets ingevuld</i>'}${!r.ok[k] ? ` <span class="right">→ ${esc(right)}</span>` : ''}</span></div>`;
     pw.innerHTML = topHtml() + `
-      <div class="p-round">Ronde ${st.round} · Antwoord</div>
-      <div class="res-card ${!kept && fresh ? 'gone' : ''}"><div class="flow"></div>
-        <div class="answer"><div class="artist">${esc(c.artist)}</div><div class="mid"><div class="year">${esc(c.year)}</div></div>
-          <div><div class="title">${esc(c.title)}</div><div class="owner">Van ${esc(c.owner)}</div></div></div>
-        <div class="pts ${r.pts ? '' : 'zero'}">+${r.pts}</div></div>
-      <div class="banner ${banner[0]}">${banner[1]}</div>
-      <div class="panel"><label style="margin-bottom:10px">Jouw antwoorden · ${r.pts} van 4 punten</label>
-        <div class="checks">${row('title','Titel',g.title)}${row('artist','Artiest',g.artist)}${row('year','Jaartal',g.year)}${row('owner','Van wie',g.owner)}</div>
-        ${!kept ? '<div class="mp-note" style="margin-top:8px">Je punten blijven wel staan.</div>' : ''}</div>
-      <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn (${tl.length} ${tl.length === 1 ? 'kaart' : 'kaarten'})</label>
-        <div class="tl">${tl.map(x => miniHtml(x, kept && x.round === st.round && fresh)).join('')}</div></div>
+      <div class="p-round">Ronde ${st.round} · antwoord</div>
+      <div class="banner ${banner[0]}" id="p-banner" style="${fresh && tried ? 'opacity:0' : ''}">${banner[1]}</div>
+      <div id="p-grid">${gridHtml(items.filter(Boolean))}</div>
+      <div class="panel" style="margin-top:14px"><label style="margin-bottom:10px">Jouw antwoorden · +${r.pts} ${r.pts === 1 ? 'punt' : 'punten'}</label>
+        <div class="checks">${row('title','Titel',g.title,c.title)}${row('artist','Artiest',g.artist,c.artist)}${row('year','Jaartal',g.year,c.year)}${row('owner','Van wie',g.owner,c.owner)}</div>
+        ${!kept && r.placed !== 'full' ? '<div class="mp-note" style="margin-top:8px">Je punten blijven wel staan.</div>' : ''}</div>
       <div class="panel"><label style="margin-bottom:10px">Stand</label>${boardHtml()}</div>
       <div class="saved">Wacht op het volgende nummer…</div>`;
     bindTop();
-    if(fresh) window.scrollTo(0, 0);
+    if(fresh){
+      window.scrollTo(0, 0);
+      const el = pw.querySelector('.tc.reveal');
+      if(el){
+        setTimeout(() => el.classList.add(kept ? 'flip' : 'shake'), 700);
+        if(!kept) setTimeout(() => el.classList.add('fall'), 1300);
+        if(!kept) setTimeout(() => { if(el.isConnected){ el.remove(); const gr = pw.querySelector('.tlgrid'); if(gr) gr.insertAdjacentHTML('beforeend', cardHtml(null, { empty:true })); } }, 2300);
+      }
+      setTimeout(() => { const b = $('p-banner'); if(b){ b.style.transition = 'opacity .4s'; b.style.opacity = 1; } }, kept ? 1500 : 1800);
+    }
   }
   function boardHtml(){
     return `<ol class="board">${st.board.map((p, i) => `<li class="${p.pid === me.pid ? 'me' : ''}"><span class="r">${i + 1}</span>
       <span class="nm">${esc(p.name)}</span><span class="sc">${p.score} pt</span><span class="cd">🃏 ${p.cards}</span></li>`).join('')}</ol>`;
   }
   function renderEnd(){
+    setView('end');
     const rank = st.board.findIndex(p => p.pid === me.pid) + 1;
     pw.innerHTML = topHtml() + `
       <div class="waitbox" style="padding:24px 10px"><div class="disc"></div>
         <div class="p-h" style="color:var(--text)">${rank === 1 ? '🏆 Gewonnen!' : 'Het spel is afgelopen'}</div>
         <p>Je eindigde als <b style="color:var(--text)">${rank}e</b> met ${st.me.score} punten en ${st.me.timeline.length} kaarten.</p></div>
       <div class="panel"><label style="margin-bottom:10px">Eindstand</label>${boardHtml()}</div>
-      <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn</label><div class="tl">${st.me.timeline.map(x => miniHtml(x)).join('')}</div></div>
+      <div class="panel"><label style="margin-bottom:10px">Jouw tijdlijn</label>${gridHtml(tlCards(st.me.timeline))}</div>
       <button class="btn btn-main" id="p-again" style="margin-top:16px">Nieuw spel meedoen</button>`;
     bindTop();
     if(link){ link.close(); link = null; }
@@ -3152,7 +3501,10 @@ function playerApp(){
   if(me.code && me.name) connect(); else joinScreen();
 }
 
-if(new URLSearchParams(location.search).has('speler')) playerApp();
+const _q = new URLSearchParams(location.search);
+if(_q.has('spkoppel')) phonePairStart();
+else if(_q.has('speler')) playerApp();
+else if((_q.has('code') || _q.has('error')) && localStorage.getItem(PAIR_KEY)) phonePairFinish().then(handled => { if(!handled){ renderStart(); lijstLinks(); handleSpotifyCallback(); } });
 else { renderStart(); lijstLinks(); syncLijst(true); if(location.hash==='#toevoegen') show('add'); handleSpotifyCallback(); }
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
