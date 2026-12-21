@@ -104,6 +104,7 @@
   .row > *{flex:1}
   .btn{font:inherit;font-weight:700;font-size:16px;border:none;border-radius:16px;padding:14px 20px;cursor:pointer;transition:transform .12s,filter .2s,opacity .2s}
   .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.6)}
   .btn-main{background:linear-gradient(120deg,var(--aqua),#7fb9d9 55%,var(--purple-soft));color:#13111f;width:100%}
   .btn-main:hover{filter:brightness(1.06)}
   .btn-ghost{background:rgba(255,255,255,.07);color:var(--text);border:1px solid rgba(255,255,255,.1)}
@@ -489,6 +490,16 @@
   .pd-rest .v{font-weight:800;color:var(--aqua-soft)}
   .pd-rest .t{font-size:12.5px;color:var(--muted);width:58px;text-align:right}
   .pd-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+
+  /* slepen naar de tijdlijn */
+  .tc.new{touch-action:none;cursor:grab}
+  .tc.ph{border:2px dashed var(--aqua);border-radius:10px;background:rgba(95,207,201,.12);animation:pop .25s ease}
+  .tray{margin-top:16px;min-height:120px;border:1.5px dashed rgba(255,255,255,.16);border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .tray .tc{width:22%;max-width:96px}
+  .tray.empty{min-height:56px;justify-content:center}
+  .tray-hint{font-size:13px;color:var(--muted);text-align:center}
+  .tc.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-5deg) scale(1.15);filter:drop-shadow(0 14px 24px rgba(0,0,0,.55));animation:none}
+  body:has(.tc.ghost){user-select:none;-webkit-user-select:none}
 
   @media (prefers-reduced-motion:reduce){
     .bg span,.front::before,.back-face .flow,.logo .disc{animation:none}
@@ -3032,7 +3043,7 @@ function startOrResume(){
   if(cur){
     showCard(cur, false, false);
     // na herladen: kaart weer in de juiste stand zetten
-    if(g.phase === 'reveal' || g.phase === 'place'){ revealed = true; fillBack('full'); $('card').classList.add('flipped'); }
+    if(g.phase === 'reveal'){ revealed = true; fillBack('full'); $('card').classList.add('flipped'); }
     else if(g.buzz && g.buzz.winner && g.buzz.partial){ fillBack(g.buzz.task); $('card').classList.add('flipped'); }
     hostUI();
   }else drawCard();
@@ -3088,7 +3099,7 @@ function fillBack(kind){
   const P = {
     title:['Titel', s.title, ''],
     artist:['Artiest', s.artist, ''],
-    year:['Jaar', s.year, `${+s.year - 3} t/m ${+s.year + 3} telt als goed`],
+    group:['Artiest', s.artist, 'Groep of solo? Beoordeel zelf of het antwoord klopt'],
     sing:['Het nummer', s.title, s.artist]
   }[kind] || ['', '', ''];
   $('a-plabel').textContent = P[0]; $('a-pval').textContent = P[1]; $('a-psub').textContent = P[2];
@@ -3167,6 +3178,7 @@ function hostState(){
     const b = g.buzz || {};
     if(g.phase === 'reveal') return after();
     if(g.phase === 'place') return { label:'Wachten tot ' + (g.players[b.placer] ? g.players[b.placer].name : 'de speler') + ' de kaart heeft gelegd…', disabled:true, force:true };
+    if(g.phase === 'placed') return { label:'Laat antwoord zien', action:'reveal' };
     if(b.winner && !b.partial) return { label:'Laat antwoord zien', action:'partial' };
     if(b.winner && b.partial) return { label:'Kies hierboven: goed of fout', disabled:true };
     return { label:'Laat antwoord zien', action:'reveal' };
@@ -3186,7 +3198,7 @@ function hostUI(){
 }
 $('btn-force').addEventListener('click', () => {
   const g = store.game; if(!g) return;
-  if(gMode() === 'buzzer' && g.phase === 'place'){ scorePlacer(true); return; }
+  if(gMode() === 'buzzer' && g.phase === 'place'){ g.phase = 'placed'; save(); mpBroadcast(); renderMp(); hostUI(); return; }
   forceReveal = true; hostUI();
 });
 $('btn-next').addEventListener('click', () => {
@@ -3202,7 +3214,9 @@ function doReveal(){
   fillBack('full');
   $('card').classList.add('flipped');
   $('hint').textContent = 'Had je het goed?';
-  mpReveal(current);
+  const g = store.game;
+  if(gMode() === 'buzzer' && g.buzz && g.buzz.placer) scorePlacer();   // nu pas de kaart nakijken
+  else mpReveal(current);
   hostUI();
 }
 function doNext(){
@@ -3444,13 +3458,13 @@ const MODES = {
   timeline:{ icon:'🃏', name:'Tijdlijn', desc:'Iedereen legt elk nummer op zijn eigen tijdlijn. Wie de meeste kaarten goed legt, wint.' },
   points:{ icon:'⭐', name:'Tijdlijn + punten', desc:'Raad titel, artiest, jaar en van wie (1 punt per goed antwoord) én leg het nummer op je tijdlijn.' },
   turn:{ icon:'🎯', name:'Om de beurt', desc:'Elk nummer is voor één speler of team. Om de beurt leg je het op je eigen tijdlijn; de rest kijkt mee.' },
-  buzzer:{ icon:'🔔', name:'Snelste vinger', desc:'Wie het eerst op de knop drukt, krijgt een opdracht: verder zingen, titel, artiest of jaar (3 jaar ernaast mag). De spelleider kiest goed of fout.' }
+  buzzer:{ icon:'🔔', name:'Snelste vinger', desc:'Wie het eerst op de knop drukt, krijgt een opdracht: verder zingen, titel, artiest of groep/solo. Goed? Dan mag je de kaart op je tijdlijn leggen. Wie het eerst 10 kaarten heeft, wint.' }
 };
 const TASKS = [
   { k:'sing',   name:'Zing verder!',      sub:'Zing het nummer verder waar het stopte', color:'yellow' },
   { k:'title',  name:'Raad de titel!',    sub:'Hoe heet dit nummer?',                  color:'pink' },
   { k:'artist', name:'Raad de artiest!',  sub:'Wie zingt dit nummer?',                 color:'blue' },
-  { k:'year',   name:'Raad het jaar!',    sub:'3 jaar ernaast mag',                    color:'green' }
+  { k:'group',  name:'Groep of solo?',    sub:'Is de artiest een groep of een soloartiest?', color:'green' }
 ];
 const taskOf = k => TASKS.find(t => t.k === k);
 function gMode(){ return (store.game && store.game.mode) || store.gameMode || 'points'; }
@@ -3492,14 +3506,14 @@ function mpOnData(link, msg){
   }else if(msg.t === 'place' && stepOf(pid) === 'place' && (m === 'buzzer' ? g.phase === 'place' : !revealed) && Number.isInteger(msg.pos) && msg.pos >= 0 && msg.pos <= p.timeline.length){
     const from = m === 'points' ? (a.tAt || g.roundStart) : m === 'buzzer' ? (g.placeStart || g.roundStart) : g.roundStart;
     a.pos = msg.pos; a.placed = true; a.tP = now - (from || now);
-    if(m === 'buzzer' && g.phase === 'place'){ save(); scorePlacer(false); return; }
+    if(m === 'buzzer' && g.phase === 'place'){ g.phase = 'placed'; save(); mpBroadcast(); renderMp(); renderModebar(); hostUI(); return; }
   }else if(msg.t === 'buzz' && m === 'buzzer' && g.phase === 'guess' && g.buzz && g.buzz.open && !g.buzz.tried.includes(pid)){
     hostBuzz(pid, now); return;
   }else return;
   save(); sendState(pid); renderMp();
 }
 function board(){
-  const g = store.game, byCards = ['timeline','turn'].includes(gMode());
+  const g = store.game, byCards = ['timeline','turn','buzzer'].includes(gMode());
   return Object.entries(g.players || {}).map(([pid, p]) => ({ pid, name:p.name, score:p.score, cards:p.timeline.length }))
     .sort((a, b) => byCards ? (b.cards - a.cards || b.score - a.score) : (b.score - a.score || b.cards - a.cards));
 }
@@ -3623,12 +3637,9 @@ function judge(ok){
   const p = g.players[b.winner];
   b.result = { pid:b.winner, name:p.name, task:b.task, ok };
   if(ok){
-    p.score += 1; p.tQ = (p.tQ || 0) + (b.buzzAt || 0);
+    // geen punten: het draait om de tijdlijn. Volledige kaart pas na het inleveren + 'Laat antwoord zien'.
     b.placer = b.winner; b.winner = null; b.task = null; b.open = false; b.partial = false;
-    revealed = true; fillBack('full'); $('card').classList.add('flipped');            // volledige kaart
-    g.phase = 'place'; g.placeStart = Date.now();
-    save();
-    if(!needsPlace(p)){ scorePlacer(true); return; }                                    // eerste kaart (of vol): direct verwerken
+    g.phase = needsPlace(p) ? 'place' : 'placed'; g.placeStart = Date.now();
   }else{
     b.tried.push(b.winner); b.winner = null; b.task = null; b.partial = false;
     $('card').classList.remove('flipped'); setTimeout(() => { if(!$('card').classList.contains('flipped')) fillBack('full'); }, 450);
@@ -3641,8 +3652,8 @@ function scorePlacer(force){
   const s = current, pid = b.placer;
   g.scored = g.round;
   for(const x in g.players){ if(x !== pid) g.players[x].last = { round:g.round, song:{ title:s.title, artist:s.artist, year:+s.year, owner:s.owner }, buzz:true }; }
-  const r = placeCard(pid, s, 1);
-  g.players[pid].last = { round:g.round, song:r.card, ok:{}, pts:1, placed:r.placed, pos:r.pos, guess:g.answers[pid] || {} };
+  const r = placeCard(pid, s, null);
+  g.players[pid].last = { round:g.round, song:r.card, ok:{}, pts:0, placed:r.placed, pos:r.pos, guess:g.answers[pid] || {} };
   g.phase = 'reveal';
   save(); mpBroadcast(); renderMp(); renderModebar(); hostUI();
 }
@@ -3665,13 +3676,13 @@ function renderModebar(){
         : `<div class="sub" style="margin-top:10px">Heeft ${esc(g.players[b.winner].name)} geantwoord? Tik dan op <b>Laat antwoord zien</b>.</div>`);
     }else{
       const r = b.result;
-      const last = r ? (r.ok ? `🎉 ${esc(r.name)} had het goed! +1 punt` : `✗ ${esc(r.name)} had het fout`) : '';
+      const last = r ? (r.ok ? `🎉 ${esc(r.name)} had het goed!` : `✗ ${esc(r.name)} had het fout`) : '';
       const pl = b.placer && g.players[b.placer];
       if(pl){
         const L = pl.last && pl.last.round === g.round ? pl.last : null;
         const n = esc(pl.name);
-        if(g.phase === 'reveal' && L && L.placed) h = `<div class="big">${{ ok:'🎉 ' + n + ' legde hem goed!', first:'🎁 ' + n + ' krijgt de kaart in de tijdlijn', wrong:'💨 ' + n + ' legde hem fout', none:'💨 ' + n + ' legde niets', full:n + ' heeft een volle tijdlijn' }[L.placed]}</div><div class="sub">${n} had het goed: +1 punt</div>`;
-        else h = `<div class="big">${last}</div><div class="sub">${g.phase === 'place' ? '📍 ' + n + ' legt de kaart op de tijdlijn…' : ''}</div>`;
+        if(g.phase === 'reveal' && L && L.placed) h = `<div class="big">${{ ok:'🎉 ' + n + ' legde hem goed!', first:'🎁 ' + n + ' krijgt de kaart in de tijdlijn', wrong:'💨 ' + n + ' legde hem fout', none:'💨 ' + n + ' legde niets', full:n + ' heeft een volle tijdlijn' }[L.placed]}</div>`;
+        else h = `<div class="big">${last}</div><div class="sub">${g.phase === 'place' ? '📍 ' + n + ' legt de kaart op de tijdlijn…' : g.phase === 'placed' ? 'Kaart ingeleverd ✓ – tik op Laat antwoord zien' : ''}</div>`;
       }else
       h = b.open ? `<div class="big">🔔 Wie drukt het eerst?</div>${last ? `<div class="sub">${last} – de knop is weer vrij</div>` : `<div class="sub">De spelers drukken op hun telefoon</div>`}`
                  : `<div class="big">${last || 'Niemand heeft gedrukt'}</div>`;
@@ -3690,7 +3701,7 @@ function podiumData(){
   const g = store.game, m = gMode();
   const ps = Object.entries(g.players || {}).map(([pid, p]) => ({ pid, name:p.name, score:p.score, cards:p.timeline.length, tQ:p.tQ || 0, tT:p.tT || 0, done:p.doneRound || 0 }));
   const out = [];
-  if(m === 'points' || m === 'buzzer'){
+  if(m === 'points'){
     const kn = [...ps].sort((a, b) => b.score - a.score || a.tQ - b.tQ);
     out.push({ title:m === 'buzzer' ? '🔔 Snelste vinger' : '🧠 Muziekkennis', rows:kn.map(p => ({ pid:p.pid, name:p.name, value:p.score + (p.score === 1 ? ' punt' : ' punten'), time:fmtTime(p.tQ) })),
       note:'Bij gelijke punten wint wie in totaal het snelst antwoordde.' });
@@ -3725,7 +3736,7 @@ function renderMp(){
     let right;
     if(m === 'buzzer'){
       const bz = g.buzz || {};
-      right = `<span class="mp-steps">${bz.placer === b.pid ? `<i class="on">✓ +1</i><i class="${stepOf(b.pid) === 'place' ? 'cur' : 'on'}">📍 Tijdlijn</i>` : bz.winner === b.pid ? '<i class="cur">🔔 drukte als eerste</i>' : (bz.tried || []).includes(b.pid) ? '<i>✗ fout</i>' : bz.result && bz.result.ok && bz.result.pid === b.pid ? '<i class="on">✓ +1</i>' : ''}</span>`;
+      right = `<span class="mp-steps">${bz.placer === b.pid ? `<i class="on">✓ goed</i><i class="${stepOf(b.pid) === 'place' ? 'cur' : 'on'}">📍 Tijdlijn</i>` : bz.winner === b.pid ? '<i class="cur">🔔 drukte als eerste</i>' : (bz.tried || []).includes(b.pid) ? '<i>✗ fout</i>' : bz.result && bz.result.ok && bz.result.pid === b.pid ? '<i class="on">✓ goed</i>' : ''}</span>`;
     }else if(g.phase === 'reveal' && p.last && p.last.round === g.round && p.last.placed !== 'watch'){
       const L = p.last;
       const lay = { ok:'✓ goed gelegd', first:'🎁 eerste kaart', wrong:'✗ fout gelegd', none:'– niet gelegd', full:'tijdlijn vol' }[L.placed];
@@ -3741,7 +3752,7 @@ function renderMp(){
         right = `<span class="mp-steps">${pills.join('')}</span>`;
       }
     }
-    const sc = ['timeline','turn'].includes(m) ? `🃏${b.cards}` : `${b.score}<small>pt</small> · 🃏${b.cards}`;
+    const sc = ['timeline','turn','buzzer'].includes(m) ? `🃏${b.cards}` : `${b.score}<small>pt</small> · 🃏${b.cards}`;
     return `<div class="mp-row ${online ? '' : 'off'}"><span class="nm">${esc(b.name)}</span>${right}<span class="sc">${sc}</span></div>`;
   });
   $('mp-list').innerHTML = rows.join('');
@@ -3768,42 +3779,11 @@ function renderSettings(){
   $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button class="mode ${k === cur ? 'on' : ''}" data-m="${k}">
     <span class="mi">${m.icon}</span><span><strong>${m.name}</strong><small>${m.desc}</small></span><span class="chk2">${k === cur ? '✓' : ''}</span></button>`).join('');
   $('modes').querySelectorAll('.mode').forEach(b => b.onclick = () => { store.gameMode = b.dataset.m; save(); renderSettings(); });
-  // gespeelde kaarten
-  const pl = (store.played || []).length;
-  $('played-box').innerHTML = pl
-    ? `<div style="font-size:14.5px;line-height:1.45;margin-bottom:12px"><b>${pl}</b> ${pl === 1 ? 'kaart is' : 'kaarten zijn'} in eerdere spellen gespeeld en worden overgeslagen.</div><button class="btn btn-ghost btn-small" id="played-reset" style="width:100%">Alle kaarten terug in het spel</button>`
-    : '<div style="color:var(--muted);font-size:14px">Alle kaarten doen mee.</div>';
-  const pr = $('played-reset'); if(pr) pr.onclick = () => { store.played = []; save(); renderSettings(); toast('Alle kaarten doen weer mee'); };
-  // doorgeefserver
-  const tu = turnUrl(), vast = !!(window.HITSTER_TURN || '').trim();
-  $('turn-on').style.display = tu ? '' : 'none';
-  $('turn-on').textContent = tu ? (vast ? 'Doorgeefserver staat aan voor alle apparaten ✓' : 'Doorgeefserver staat aan op dit apparaat ✓') : '';
-  $('turn-steps').style.display = tu ? 'none' : '';
-  if(tu && !$('turn-url').value) $('turn-url').value = tu;
-  $('turn-del').style.display = tu && !vast ? '' : 'none';
-  $('turn-fix').style.display = tu && !vast ? '' : 'none';
-  $('turn-js').textContent = instellingenJs();
   const g = store.game, diff = g && g.mode && g.mode !== cur;
   $('mode-note').textContent = diff ? `Het lopende spel gebruikt nog "${MODES[g.mode].name}". De nieuwe modus geldt vanaf het volgende spel.` : '';
   $('mode-note').style.display = diff ? 'block' : 'none';
 }
 $('btn-settings').addEventListener('click', () => show('settings'));
-$('turn-url').addEventListener('input', () => { $('turn-url').classList.remove('invalid'); $('e-turn').classList.remove('show'); });
-$('turn-save').addEventListener('click', async () => {
-  const u = $('turn-url').value.trim(), btn = $('turn-save');
-  const fail = msg => { $('turn-url').classList.add('invalid'); $('e-turn').textContent = msg; $('e-turn').classList.add('show'); };
-  if(!/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=.+/i.test(u)) return fail('Dit lijkt niet de juiste link. Hij begint met https://, bevat .metered.live/api/v1/turn/credentials?apiKey= en daarna je sleutel.');
-  btn.disabled = true; btn.textContent = 'Testen…';
-  try{
-    const l = await fetch(u).then(r => r.json());
-    if(!Array.isArray(l) || !l.some(x => /turns?:/.test([].concat(x.urls || x.url || []).join(' ')))) throw new Error('x');
-    localStorage.setItem(TURN_KEY, u); Net.resetIce();
-    toast('Doorgeefserver werkt en is opgeslagen ✓'); renderSettings();
-  }catch(e){ fail('Testen mislukt. Controleer de link (en de sleutel) en of je internet hebt.'); }
-  finally{ btn.disabled = false; btn.textContent = 'Testen en opslaan'; }
-});
-$('turn-del').addEventListener('click', () => { localStorage.removeItem(TURN_KEY); Net.resetIce(); $('turn-url').value = ''; renderSettings(); toast('Doorgeefserver verwijderd'); });
-$('turn-jscopy').addEventListener('click', () => copyText($('turn-js').textContent));
 $('mp-code').addEventListener('click', () => {
   const code = store.game && store.game.code; if(!code) return;
   $('join-code').textContent = code;
@@ -3884,7 +3864,7 @@ function playerApp(){
     const s = st && st.me;
     return `<div class="p-top" id="p-top">
       <div class="p-me"><i class="conn ${connected ? 'ok' : ''}"></i><span>${esc(me.name || '')}</span></div>
-      <div class="p-score">${s ? `${['timeline','turn'].includes(st.mode) ? '' : `<span class="chip">⭐ <b>${s.score}</b></span>`}<span class="chip">🃏 <b>${s.timeline.length}</b>/${TL_MAX}</span>` : ''}
+      <div class="p-score">${s ? `${['timeline','turn','buzzer'].includes(st.mode) ? '' : `<span class="chip">⭐ <b>${s.score}</b></span>`}<span class="chip">🃏 <b>${s.timeline.length}</b>/${TL_MAX}</span>` : ''}
         <button class="chip" id="p-leave" style="cursor:pointer">✕</button></div></div>`;
   }
   function renderTop(){ const t = $('p-top'); if(!t) return; t.outerHTML = topHtml(); bindTop(); }
@@ -3997,35 +3977,75 @@ function playerApp(){
     if(same('place')) { renderTop(); return; }
     setView('place');
     const tl = st.me.timeline;
-    if(placePos == null || placePos > tl.length) placePos = tl.length;
+    if(placePos != null && placePos > tl.length) placePos = null;
     pw.innerHTML = topHtml() + `
       <div class="p-round">Ronde ${st.round} · ${st.mode === 'points' ? 'stap 2 van 2' : st.mode === 'turn' ? 'jij bent aan de beurt!' : st.mode === 'buzzer' ? 'goed! leg de kaart' : 'leg de kaart'}</div>
       <div class="intro" id="p-intro"><div class="bigcard">${faceHtml(guessCard(), true)}<span class="tc-tag">${st.mode === 'points' ? 'jouw antwoord' : 'jouw kaart'}</span></div></div>
       <div id="p-placewrap" style="display:none">
         <div class="p-h">Waar hoort jouw kaart?</div>
-        <p class="hint2">Tik op een kaartje om jouw kaart ervóór te leggen, of schuif met de pijlen.</p>
+        <p class="hint2">Sleep je kaart met je vinger naar de juiste plek in je tijdlijn. Je mag hem blijven verschuiven tot je inlevert.</p>
         <div id="p-grid"></div>
-        <div class="row" style="margin:12px 0 4px">
-          <button class="btn btn-ghost" id="p-left">◀ Eerder</button><button class="btn btn-ghost" id="p-right">Later ▶</button>
-        </div>
+        <div class="tray" id="p-tray"></div>
         <div class="saved" id="p-between"></div>
         <button class="btn btn-main" id="p-place" style="margin-top:10px">Plaatsing inleveren</button>
       </div>`;
     bindTop();
-    const draw = () => {
-      const items = tl.map((c, i) => cardHtml(c, { pts:c.pts, i }));
-      items.splice(placePos, 0, cardHtml(guessCard(), { cls:'new', guess:true, tag:'jij' }));
+    const newCard = () => cardHtml(guessCard(), { cls:'new', guess:true, tag:'jij' });
+    // tekenen: kaart in de tijdlijn (placePos) of eronder; tijdens slepen een open plek op 'preview'
+    const draw = preview => {
+      const items = tl.map((c, i) => cardHtml(c, { pts:c.pts, i, cls:'tlc' }));
+      if(preview != null) items.splice(preview, 0, '<div class="tc ph"></div>');
+      else if(placePos != null) items.splice(placePos, 0, newCard());
       $('p-grid').innerHTML = gridHtml(items);
-      $('p-grid').querySelectorAll('.tc[data-i]').forEach(el => { if(el.dataset.i !== '') el.onclick = () => { placePos = +el.dataset.i; draw(); }; });
-      $('p-grid').querySelectorAll('.tc.empty').forEach(el => el.onclick = () => { placePos = tl.length; draw(); });
-      const prev = tl[placePos - 1], next = tl[placePos];
-      $('p-between').textContent = !prev ? `Ouder dan ${next.title} (${next.year})` : !next ? `Nieuwer dan ${prev.title} (${prev.year})` : `Tussen ${prev.year} en ${next.year}`;
-      $('p-left').disabled = placePos === 0; $('p-right').disabled = placePos === tl.length;
+      const inTray = placePos == null || preview != null;
+      $('p-tray').innerHTML = inTray && preview == null ? newCard() + '<div class="tray-hint">⬆ Sleep mij naar je tijdlijn</div>' : preview != null ? '<div class="tray-hint">Laat los om hier neer te leggen</div>' : '<div class="tray-hint">Sleep de kaart terug hierheen om hem eruit te halen</div>';
+      $('p-tray').classList.toggle('empty', !(inTray && preview == null));
+      if(placePos == null){ $('p-between').textContent = 'Je kaart ligt nog niet in de tijdlijn'; $('p-place').disabled = true; }
+      else{
+        const prev = tl[placePos - 1], next = tl[placePos];
+        $('p-between').textContent = !prev ? `Ouder dan ${next.title} (${next.year})` : !next ? `Nieuwer dan ${prev.title} (${prev.year})` : `Tussen ${prev.year} en ${next.year}`;
+        $('p-place').disabled = busy;
+      }
+      pw.querySelectorAll('.tc.new').forEach(el => el.addEventListener('pointerdown', startDrag));
     };
-    $('p-left').onclick = () => { if(placePos > 0){ placePos--; draw(); } };
-    $('p-right').onclick = () => { if(placePos < tl.length){ placePos++; draw(); } };
-    $('p-place').onclick = async () => {
+    // plek bepalen uit de vaste roosterpositie (5 × 2) onder de vinger
+    const slotAt = (x, y) => {
+      const g = pw.querySelector('#p-grid .tlgrid'); if(!g) return null;
+      const r = g.getBoundingClientRect();
+      if(x < r.left - 24 || x > r.right + 24 || y < r.top - 30 || y > r.bottom + 30) return null;
+      const cw = r.width / 5, ch = r.height / 2;
+      const col = Math.max(0, Math.min(4, Math.floor((x - r.left) / cw)));
+      const row = Math.max(0, Math.min(1, Math.floor((y - r.top) / ch)));
+      const right = (x - r.left) - col * cw > cw / 2;
+      return Math.max(0, Math.min(tl.length, row * 5 + col + (right ? 1 : 0)));
+    };
+    let ghost = null, last = undefined;
+    function startDrag(e){
       if(busy) return;
+      e.preventDefault();
+      const src = e.currentTarget, r = src.getBoundingClientRect();
+      ghost = src.cloneNode(true);
+      ghost.classList.add('ghost');
+      Object.assign(ghost.style, { width:r.width + 'px', height:r.height + 'px', left:e.clientX + 'px', top:e.clientY + 'px' });
+      document.body.appendChild(ghost);
+      const was = placePos; placePos = null; last = undefined;
+      move(e);
+      function move(ev){
+        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+        const s = slotAt(ev.clientX, ev.clientY);
+        if(s !== last){ last = s; draw(s); }
+      }
+      function up(ev){
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if(ghost){ ghost.remove(); ghost = null; }
+        placePos = ev.type === 'pointercancel' ? was : slotAt(ev.clientX, ev.clientY);
+        draw();
+        try{ navigator.vibrate && placePos != null && navigator.vibrate(20); }catch(er){}
+      }
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    $('p-place').onclick = async () => {
+      if(busy || placePos == null) return;
       const y = await ask('Plaatsing inleveren? ' + $('p-between').textContent + '.', 'Ja, inleveren');
       if(!y || !st || !(st.phase === 'guess' || st.phase === 'place')) return;
       busy = true; $('p-place').disabled = true; $('p-place').textContent = 'Inleveren…';
@@ -4033,7 +4053,7 @@ function playerApp(){
       setTimeout(() => { if(busy){ busy = false; const b = $('p-place'); if(b){ b.disabled = false; b.textContent = 'Plaatsing inleveren'; } toast('Niet verbonden – probeer opnieuw'); } }, 6000);
     };
     draw();
-    // eerst 2 seconden je eigen kaart groot, dan krimpt hij in de tijdlijn
+    // eerst 2 seconden je eigen kaart groot, dan krimpt hij naar onder de tijdlijn
     setTimeout(() => { const i = $('p-intro'); if(i) i.classList.add('shrink'); }, 2000);
     setTimeout(() => {
       const i = $('p-intro'), w = $('p-placewrap'); if(!i || !w) return;
@@ -4049,7 +4069,7 @@ function playerApp(){
     const items = tl.map((c, i) => cardHtml(c, { pts:c.pts, i }));
     let msg;
     if(!tl.length){ items.push(cardHtml(guessCard(), { cls:'new', guess:true, tag:'jij' })); msg = '🎁 Je eerste kaart krijg je altijd!'; }
-    else if(tl.length >= TL_MAX) msg = '🏆 Je tijdlijn is vol! Je verdient nog wel punten met je antwoorden.';
+    else if(tl.length >= TL_MAX) msg = '🏆 Je tijdlijn is vol!';
     else{ items.splice(a.pos, 0, cardHtml(guessCard(), { cls:'new', guess:true, tag:'jij' })); msg = 'Kaart geplaatst ✓'; }
     pw.innerHTML = topHtml() + `
       <div class="p-round">Ronde ${st.round} · ingeleverd</div>
@@ -4162,6 +4182,7 @@ function playerApp(){
     if(b.placer === me.pid){
       setBorder(null);
       if(st.phase === 'place'){ const a = st.answer; return st.needsPlace && !(a && a.placed) ? renderPlace() : renderDone(); }
+      if(st.phase === 'placed') return renderDone();
       if(st.phase === 'reveal' && st.result && st.result.placed) return renderReveal();
     }
     if(st.phase === 'reveal'){
@@ -4169,7 +4190,7 @@ function playerApp(){
       const r = b.result;
       pw.innerHTML = topHtml() + `
         <div class="p-round">Ronde ${st.round} · antwoord</div>
-        ${r ? `<div class="banner ${r.ok ? 'ok' : 'bad'}">${r.ok ? '🎉 ' + esc(r.name) + ' had het goed! +1' : '✗ ' + esc(r.name) + ' had het fout'}</div>` : ''}
+        ${r ? `<div class="banner ${r.ok ? 'ok' : 'bad'}">${r.ok ? '🎉 ' + esc(r.name) + ' had het goed!' : '✗ ' + esc(r.name) + ' had het fout'}</div>` : ''}
         ${st.result ? answerCard(st.result.song) : ''}
         <div class="panel"><label style="margin-bottom:10px">Stand</label>${boardHtml()}</div>
         <div class="saved">Wacht op het volgende nummer…</div>`;
@@ -4184,9 +4205,9 @@ function playerApp(){
         ? `<div class="taskcard"><div style="font-size:15px;font-weight:700;margin-bottom:8px">Jij was het snelst! 🔔</div><div class="big">${t.name}</div><div class="sub">${t.sub}</div></div>
            <p class="tip" style="font-size:14px">Zeg je antwoord hardop. De spelleider kiest goed of fout.</p>`
         : `<div class="taskcard"><div style="font-size:15px;font-weight:700;margin-bottom:8px">🔔 ${esc(b.winnerName)} was het snelst</div><div class="big">${t.name}</div><div class="sub">${t.sub}</div></div>`;
-    }else if(st.phase === 'place' && b.placer){
-      body = `<div class="banner ok">🎉 ${esc(b.result ? b.result.name : '')} had het goed! +1</div>
-        <div class="waitbox" style="padding:20px"><div class="disc"></div>${esc(b.result ? b.result.name : '')} legt de kaart op de tijdlijn…</div>`;
+    }else if((st.phase === 'place' || st.phase === 'placed') && b.placer){
+      body = `<div class="banner ok">🎉 ${esc(b.placerName || '')} had het goed!</div>
+        <div class="waitbox" style="padding:20px"><div class="disc"></div>${st.phase === 'place' ? esc(b.placerName || '') + ' legt de kaart op de tijdlijn…' : 'Kaart gelegd – wacht op het antwoord…'}</div>`;
     }else if(b.open && !(b.tried || []).includes(me.pid)){
       const r = b.result;
       body = `${r && !r.ok ? `<div class="banner bad">✗ ${esc(r.name)} had het fout – jij mag nog!</div>` : ''}
@@ -4196,7 +4217,7 @@ function playerApp(){
       body = `<div class="banner bad">Je hebt deze ronde al geprobeerd</div><div class="waitbox" style="padding:20px"><div class="disc"></div>De anderen mogen nog…</div>`;
     }else{
       const r = b.result;
-      body = `<div class="banner ${r && r.ok ? 'ok' : 'bad'}">${r ? (r.ok ? '🎉 ' + esc(r.name) + ' had het goed! +1' + (b.placer ? ' · legt de kaart op de tijdlijn' : '') : 'Niemand had het goed') : 'Wachten…'}</div>
+      body = `<div class="banner ${r && r.ok ? 'ok' : 'bad'}">${r ? (r.ok ? '🎉 ' + esc(r.name) + ' had het goed!' : 'Niemand had het goed') : 'Wachten…'}</div>
         <div class="waitbox" style="padding:20px"><div class="disc"></div>Wacht op het volgende nummer…</div>`;
     }
     pw.innerHTML = topHtml() + `<div class="p-round">Ronde ${st.round} · snelste vinger</div>${body}
@@ -4219,7 +4240,7 @@ function playerApp(){
 
   function boardHtml(){
     return `<ol class="board">${st.board.map((p, i) => `<li class="${p.pid === me.pid ? 'me' : ''}"><span class="r">${i + 1}</span>
-      <span class="nm">${esc(p.name)}</span>${['timeline','turn'].includes(st.mode) ? '' : `<span class="sc">${p.score} pt</span>`}<span class="cd">🃏 ${p.cards}</span></li>`).join('')}</ol>`;
+      <span class="nm">${esc(p.name)}</span>${['timeline','turn','buzzer'].includes(st.mode) ? '' : `<span class="sc">${p.score} pt</span>`}<span class="cd">🃏 ${p.cards}</span></li>`).join('')}</ol>`;
   }
   function renderEnd(){
     setView('end');
