@@ -605,7 +605,7 @@
     </div>
     <button class="splink" id="sp-settings"></button>
     <button class="splink" id="lijst-settings"></button>
-    <div class="verlabel">versie 22-12 17:01</div>
+    <div class="verlabel">versie 22-12 17:53</div>
   </section>
 
   <!-- NUMMER TOEVOEGEN -->
@@ -3942,6 +3942,21 @@ function renderSettings(){
   $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button class="mode ${k === cur ? 'on' : ''}" data-m="${k}">
     <span class="mi">${m.icon}</span><span><strong>${m.name}</strong><small>${m.desc}</small></span><span class="chk2">${k === cur ? '✓' : ''}</span></button>`).join('');
   $('modes').querySelectorAll('.mode').forEach(b => b.onclick = () => { store.gameMode = b.dataset.m; save(); renderSettings(); });
+  // gespeelde kaarten
+  const pl = (store.played || []).length;
+  $('played-box').innerHTML = pl
+    ? `<div style="font-size:14.5px;line-height:1.45;margin-bottom:12px"><b>${pl}</b> ${pl === 1 ? 'kaart is' : 'kaarten zijn'} in eerdere spellen gespeeld en worden overgeslagen.</div><button class="btn btn-ghost btn-small" id="played-reset" style="width:100%">Alle kaarten terug in het spel</button>`
+    : '<div style="color:var(--muted);font-size:14px">Alle kaarten doen mee. Kies je na een spel bij "Spel afsluiten" voor <b>Nee</b>, dan worden de gespeelde kaarten hier bijgehouden en de volgende keer overgeslagen.</div>';
+  const pr = $('played-reset'); if(pr) pr.onclick = () => { store.played = []; save(); renderSettings(); toast('Alle kaarten doen weer mee'); };
+  // doorgeefserver
+  const tu = turnUrl(), vast = !!(window.HITSTER_TURN || '').trim();
+  $('turn-on').style.display = tu ? '' : 'none';
+  $('turn-on').textContent = tu ? (vast ? 'Doorgeefserver staat aan voor alle apparaten ✓' : 'Doorgeefserver staat aan op dit apparaat ✓') : '';
+  $('turn-steps').style.display = tu ? 'none' : '';
+  if(tu && !$('turn-url').value) $('turn-url').value = tu;
+  $('turn-del').style.display = tu && !vast ? '' : 'none';
+  $('turn-fix').style.display = tu && !vast ? '' : 'none';
+  $('turn-js').textContent = instellingenJs();
   const jk = store.jokers != null ? store.jokers : 3;
   $('set-jokers').innerHTML = [0,1,2,3,4,5].map(n => `<button data-v="${n}" class="${n === jk ? 'on' : ''}">${n === 0 ? 'Uit' : n}</button>`).join('');
   $('set-jokers').querySelectorAll('button').forEach(b => b.onclick = () => { store.jokers = +b.dataset.v; save(); renderSettings(); });
@@ -3952,6 +3967,22 @@ function renderSettings(){
   $('mode-note').style.display = diff ? 'block' : 'none';
 }
 $('btn-settings').addEventListener('click', () => show('settings'));
+$('turn-url').addEventListener('input', () => { $('turn-url').classList.remove('invalid'); $('e-turn').classList.remove('show'); });
+$('turn-save').addEventListener('click', async () => {
+  const u = $('turn-url').value.trim(), btn = $('turn-save');
+  const fail = msg => { $('turn-url').classList.add('invalid'); $('e-turn').textContent = msg; $('e-turn').classList.add('show'); };
+  if(!/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=.+/i.test(u)) return fail('Dit lijkt niet de juiste link. Hij begint met https://, bevat .metered.live/api/v1/turn/credentials?apiKey= en daarna je sleutel.');
+  btn.disabled = true; btn.textContent = 'Testen…';
+  try{
+    const l = await fetch(u).then(r => r.json());
+    if(!Array.isArray(l) || !l.some(x => /turns?:/.test([].concat(x.urls || x.url || []).join(' ')))) throw new Error('x');
+    localStorage.setItem(TURN_KEY, u); Net.resetIce();
+    toast('Doorgeefserver werkt en is opgeslagen ✓'); renderSettings();
+  }catch(e){ fail('Testen mislukt. Controleer de link (en de sleutel) en of je internet hebt.'); }
+  finally{ btn.disabled = false; btn.textContent = 'Testen en opslaan'; }
+});
+$('turn-del').addEventListener('click', () => { localStorage.removeItem(TURN_KEY); Net.resetIce(); $('turn-url').value = ''; renderSettings(); toast('Doorgeefserver verwijderd'); });
+$('turn-jscopy').addEventListener('click', () => copyText($('turn-js').textContent));
 $('mp-code').addEventListener('click', () => {
   const code = store.game && store.game.code; if(!code) return;
   $('join-code').textContent = code;
@@ -3993,7 +4024,7 @@ function playerApp(){
         <button class="btn btn-main">Meedoen</button>
       </form>
       <p class="tip"><a href="./#toevoegen" style="color:var(--aqua-soft);font-weight:600">＋ Zelf een nummer toevoegen aan de lijst</a></p>
-      <div class="verlabel">versie 22-12 17:01</div>
+      <div class="verlabel">versie 22-12 17:53</div>
       ${standalone ? '' : `<p class="tip">Tip: zet deze app op je beginscherm.<br>iPhone: deelknop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p>`}`;
     $('pj').addEventListener('submit', e => {
       e.preventDefault();
