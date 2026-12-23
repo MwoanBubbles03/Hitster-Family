@@ -536,6 +536,43 @@
   .ownopts button:active{background:var(--aqua);color:#0f1a24}
   .stealbox.fam{border-color:var(--aqua);box-shadow:0 0 0 6px rgba(106,214,200,.15),0 20px 50px rgba(0,0,0,.5)}
   .stealbox.fam h2{color:#c9f3ec}
+  .av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;background:linear-gradient(135deg,var(--aqua),#a58cff);color:#141225;font-weight:800;font-size:13px;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+  .av img{width:100%;height:100%;object-fit:cover;display:block}
+  .av.lg{width:46px;height:46px;font-size:19px}
+  .av.xl{width:84px;height:84px;font-size:32px;box-shadow:0 0 0 3px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.35)}
+  .av.sm{width:22px;height:22px;font-size:11px;margin-right:4px}
+  .pp .av{margin-right:6px}
+  .pd-av{margin-bottom:6px;display:flex;justify-content:center}
+  .lobbylist .pp{display:inline-flex;align-items:center}
+  .cr{text-align:center}
+  .cr-pic{position:relative;width:220px;height:220px;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 0 0 5px rgba(255,255,255,.2),0 16px 40px rgba(0,0,0,.45)}
+  .cr-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cr-o{animation:cro 3.2s ease forwards}
+  .cr-c{clip-path:inset(0 100% 0 0);animation:crc 2.4s .7s ease-in-out forwards}
+  @keyframes crc{to{clip-path:inset(0 0 0 0)}}
+  @keyframes cro{30%{filter:saturate(1.6) contrast(1.2)}100%{filter:none}}
+  .cr-scan{position:absolute;top:-5%;bottom:-5%;left:0;width:10px;background:linear-gradient(90deg,transparent,#fff,#7ef0e0,transparent);box-shadow:0 0 22px 8px rgba(126,240,224,.75);opacity:0;animation:crs 2.4s .7s ease-in-out forwards}
+  @keyframes crs{0%{left:-4%;opacity:1}95%{opacity:1}100%{left:100%;opacity:0}}
+  .cr-sp{position:absolute;font-size:30px;opacity:0;animation:crsp 1s ease forwards}
+  .cr-sp.s1{left:12%;top:14%;animation-delay:3.1s}.cr-sp.s2{right:10%;top:30%;animation-delay:3.3s}.cr-sp.s3{left:45%;bottom:8%;animation-delay:3.5s}
+  @keyframes crsp{0%{transform:scale(0) rotate(-40deg);opacity:0}50%{transform:scale(1.4);opacity:1}100%{transform:scale(1);opacity:.9}}
+  .cr-cap{position:relative;height:30px;margin-top:16px;font-weight:800;font-size:19px}
+  .cr-cap span{position:absolute;inset:0}
+  .cr-c1{animation:crt1 3.2s forwards}.cr-c2{opacity:0;animation:crt2 .5s 3.15s forwards;color:#f5e3a1}
+  @keyframes crt1{90%{opacity:1}100%{opacity:0}}
+  @keyframes crt2{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  .crpop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,7,16,.72);backdrop-filter:blur(4px);animation:fade .3s ease}
+  .crpop .crbox{min-width:300px;background:linear-gradient(165deg,#2a2148,#1a1733);border:2px solid var(--aqua);border-radius:28px;padding:26px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .crpop.mini{inset:auto auto 20px 20px;background:none;backdrop-filter:none}
+  .crpop.mini .crbox{padding:14px 16px;border-radius:20px;min-width:180px}
+  .crpop.mini .cr-pic{width:120px;height:120px}
+  .crpop.mini .cr-cap{font-size:14px;height:22px;margin-top:10px}
+  .crpop .crbtns{display:flex;gap:10px;margin-top:18px}
+  .crpop .crbtns .btn{flex:1}
+  .p-cam{cursor:pointer;padding:3px 10px 3px 4px!important;display:inline-flex;align-items:center;gap:5px}
+  .p-cam .av{width:26px;height:26px}
+  .cambox{text-align:center}
+  .cambox .btn{margin-top:12px}
   .tc.dropin{animation:dropin .9s cubic-bezier(.2,1.4,.4,1) both}
   @keyframes dropin{0%{transform:translateY(-120px) scale(1.4) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
   .stealpop{position:fixed;inset:0;z-index:45;background:rgba(8,7,16,.82);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;animation:pop .3s ease}
@@ -656,7 +693,7 @@
     </div>
     <button class="splink" id="sp-settings"></button>
     <button class="splink" id="lijst-settings"></button>
-    <div class="verlabel">versie 23-12 15:58</div>
+    <div class="verlabel">versie 23-12 16:55</div>
   </section>
 
   <!-- NUMMER TOEVOEGEN -->
@@ -2295,11 +2332,84 @@ return {QRCode:M["index"],Level:M["QRErrorCorrectLevel"]};})();
 <script>
 /* ===== Basislijst uit het Excel-bestand ===== */
 const BASE_OWNERS = ["Nancy", "Jan", "Kyra", "Lars", "Tonny", "Joyce", "Esmee", "Lisa", "Kerst"];
-const APP_VER = '23-12 15:58';
+const APP_VER = '23-12 16:55';
 const BASE_SONGS = [{"id": "b-Nancy-0", "owner": "Nancy", "title": "Cheerio", "artist": "Justin de Wildt", "year": 2026}, {"id": "b-Nancy-1", "owner": "Nancy", "title": "Dancing Queen", "artist": "ABBA", "year": 1976}, {"id": "b-Nancy-2", "owner": "Nancy", "title": "Gimme Gimme Gimme", "artist": "ABBA", "year": 1979}, {"id": "b-Nancy-3", "owner": "Nancy", "title": "Mamma Mia", "artist": "ABBA", "year": 1975}, {"id": "b-Nancy-4", "owner": "Nancy", "title": "Met de vlam in de pijp", "artist": "Henk Wijngaard", "year": 1978}, {"id": "b-Nancy-5", "owner": "Nancy", "title": "Like a Prayer", "artist": "Madonna", "year": 1989}, {"id": "b-Nancy-6", "owner": "Nancy", "title": "I wanna dance with somebody", "artist": "Whitney Houston", "year": 1987}, {"id": "b-Nancy-7", "owner": "Nancy", "title": "Thriller", "artist": "Michael Jackson", "year": 1982}, {"id": "b-Nancy-8", "owner": "Nancy", "title": "Billie Jean", "artist": "Michael Jackson", "year": 1982}, {"id": "b-Nancy-9", "owner": "Nancy", "title": "Beat It", "artist": "Michael Jackson", "year": 1982}, {"id": "b-Nancy-10", "owner": "Nancy", "title": "La Isla Bonita", "artist": "Madonna", "year": 1986}, {"id": "b-Nancy-11", "owner": "Nancy", "title": "Oerend Hard", "artist": "Normaal", "year": 1977}, {"id": "b-Nancy-12", "owner": "Nancy", "title": "Material Girl", "artist": "Madonna", "year": 1984}, {"id": "b-Nancy-13", "owner": "Nancy", "title": "Touch Me There", "artist": "Total Touch", "year": 1996}, {"id": "b-Nancy-14", "owner": "Nancy", "title": "Rood", "artist": "Marco Borsato", "year": 2006}, {"id": "b-Nancy-15", "owner": "Nancy", "title": "Poker Face", "artist": "Lady Gaga", "year": 2008}, {"id": "b-Nancy-16", "owner": "Nancy", "title": "Links Rechts", "artist": "Snollebollekes", "year": 2015}, {"id": "b-Nancy-17", "owner": "Nancy", "title": "Wake Me Up Before You Go-Go", "artist": "Wham!", "year": 1984}, {"id": "b-Nancy-18", "owner": "Nancy", "title": "Jailhouse Rock", "artist": "Elvis Presley", "year": 1957}, {"id": "b-Nancy-19", "owner": "Nancy", "title": "One Last Time", "artist": "Ariana Grande", "year": 2014}, {"id": "b-Nancy-20", "owner": "Nancy", "title": "Fireball", "artist": "Pitbull", "year": 2014}, {"id": "b-Nancy-21", "owner": "Nancy", "title": "Firework", "artist": "Katy Perry", "year": 2010}, {"id": "b-Nancy-22", "owner": "Nancy", "title": "What is Love", "artist": "Haddaway", "year": 1993}, {"id": "b-Nancy-23", "owner": "Nancy", "title": "We Like To Party", "artist": "Vengaboys", "year": 1998}, {"id": "b-Nancy-24", "owner": "Nancy", "title": "Rhythm Is a Dancer", "artist": "Snap!", "year": 1992}, {"id": "b-Nancy-25", "owner": "Nancy", "title": "I Promised Myself", "artist": "Nick Kamen", "year": 1990}, {"id": "b-Nancy-26", "owner": "Nancy", "title": "Sorry", "artist": "Kensington", "year": 2016}, {"id": "b-Nancy-27", "owner": "Nancy", "title": "Y.M.C.A.", "artist": "Village People", "year": 1978}, {"id": "b-Nancy-28", "owner": "Nancy", "title": "Europapa", "artist": "Joost Klein", "year": 2024}, {"id": "b-Nancy-29", "owner": "Nancy", "title": "The Rhythm of the Night", "artist": "Corona", "year": 1993}, {"id": "b-Jan-0", "owner": "Jan", "title": "Deurdonderen", "artist": "Normaal", "year": 1982}, {"id": "b-Jan-1", "owner": "Jan", "title": "België", "artist": "Het Goede Doel", "year": 1982}, {"id": "b-Jan-2", "owner": "Jan", "title": "Stil In Mij", "artist": "Van Dik Hout", "year": 1995}, {"id": "b-Jan-3", "owner": "Jan", "title": "Bestel Maar", "artist": "Rowwen Hèze", "year": 1989}, {"id": "b-Jan-4", "owner": "Jan", "title": "Zwart-Wit", "artist": "Frank Boeijen Groep", "year": 1983}, {"id": "b-Jan-5", "owner": "Jan", "title": "I Promised Myself", "artist": "Nick Kamen", "year": 1990}, {"id": "b-Jan-6", "owner": "Jan", "title": "Is This Love", "artist": "Whitesnake", "year": 1987}, {"id": "b-Jan-7", "owner": "Jan", "title": "Still loving you", "artist": "Scorpions", "year": 1984}, {"id": "b-Jan-8", "owner": "Jan", "title": "Don't bring me Down", "artist": "Electric Light Orchestra", "year": 1979}, {"id": "b-Jan-9", "owner": "Jan", "title": "Hartslag van de Stad", "artist": "Tino Martin", "year": 2023}, {"id": "b-Jan-10", "owner": "Jan", "title": "Het Dorp", "artist": "Wim Sonneveld", "year": 1974}, {"id": "b-Jan-11", "owner": "Jan", "title": "Bloed, Zweet en tranen", "artist": "André Hazes", "year": 2002}, {"id": "b-Jan-12", "owner": "Jan", "title": "Three Little Birds", "artist": "Bob Marley & The Wailers", "year": 1977}, {"id": "b-Jan-13", "owner": "Jan", "title": "Zelfs je naam is mooi", "artist": "Henk Westerbroek", "year": 1998}, {"id": "b-Jan-14", "owner": "Jan", "title": "Toen ik je zag", "artist": "Hero", "year": 1997}, {"id": "b-Jan-15", "owner": "Jan", "title": "Adio Amore Adio", "artist": "Jannes", "year": 2004}, {"id": "b-Jan-16", "owner": "Jan", "title": "Piano Man", "artist": "Billy Joel", "year": 1973}, {"id": "b-Jan-17", "owner": "Jan", "title": "When will I be Famous", "artist": "Bros", "year": 1988}, {"id": "b-Jan-18", "owner": "Jan", "title": "Bad", "artist": "U2", "year": 1984}, {"id": "b-Jan-19", "owner": "Jan", "title": "The Promise you made", "artist": "Cock Robin", "year": 1985}, {"id": "b-Jan-20", "owner": "Jan", "title": "Born to be alive", "artist": "Patrick Hernandez", "year": 1978}, {"id": "b-Jan-21", "owner": "Jan", "title": "Be my Lover", "artist": "La Bouche", "year": 1995}, {"id": "b-Jan-22", "owner": "Jan", "title": "Show me Love", "artist": "Robin S.", "year": 1990}, {"id": "b-Jan-23", "owner": "Jan", "title": "Onderweg", "artist": "Abel", "year": 2000}, {"id": "b-Jan-24", "owner": "Jan", "title": "Broken Wings", "artist": "Mr. Mister", "year": 1985}, {"id": "b-Jan-25", "owner": "Jan", "title": "Sorry", "artist": "Kensington", "year": 2016}, {"id": "b-Jan-26", "owner": "Jan", "title": "Sunday Bloody Sunday", "artist": "U2", "year": 1983}, {"id": "b-Jan-27", "owner": "Jan", "title": "Kali", "artist": "Django Wagner", "year": 2009}, {"id": "b-Jan-28", "owner": "Jan", "title": "Heaven", "artist": "Bryan Adams", "year": 1984}, {"id": "b-Jan-29", "owner": "Jan", "title": "Malle Babbe", "artist": "Rob de Nijs", "year": 1973}, {"id": "b-Kyra-0", "owner": "Kyra", "title": "Ordinary", "artist": "Alex Warren", "year": 2025}, {"id": "b-Kyra-1", "owner": "Kyra", "title": "Fever dream", "artist": "Alex Warren", "year": 2026}, {"id": "b-Kyra-2", "owner": "Kyra", "title": "Bloodline", "artist": "Alex Warren", "year": 2025}, {"id": "b-Kyra-3", "owner": "Kyra", "title": "Belong Together", "artist": "Mark Ambor", "year": 2024}, {"id": "b-Kyra-4", "owner": "Kyra", "title": "You can Call me Al", "artist": "Paul Simon", "year": 1986}, {"id": "b-Kyra-5", "owner": "Kyra", "title": "Come On Eileen", "artist": "Dexys Midnight Runners", "year": 1982}, {"id": "b-Kyra-6", "owner": "Kyra", "title": "Last train to London", "artist": "Electric Light Orchestra", "year": 1979}, {"id": "b-Kyra-7", "owner": "Kyra", "title": "Waterloo", "artist": "ABBA", "year": 1974}, {"id": "b-Kyra-8", "owner": "Kyra", "title": "Don't Stop", "artist": "Fleetwood Mac", "year": 1977}, {"id": "b-Kyra-9", "owner": "Kyra", "title": "Bangerhart", "artist": "Rob de Nijs", "year": 1996}, {"id": "b-Kyra-10", "owner": "Kyra", "title": "1973", "artist": "James Blunt", "year": 2007}, {"id": "b-Kyra-11", "owner": "Kyra", "title": "Home", "artist": "Dotan", "year": 2014}, {"id": "b-Kyra-12", "owner": "Kyra", "title": "Babydoll", "artist": "Jamie Miller", "year": 2026}, {"id": "b-Kyra-13", "owner": "Kyra", "title": "End Of Beginning", "artist": "Djo", "year": 2022}, {"id": "b-Kyra-14", "owner": "Kyra", "title": "A Bar Song (Tipsy)", "artist": "Shaboozey", "year": 2024}, {"id": "b-Kyra-15", "owner": "Kyra", "title": "Locked out of Heaven", "artist": "Bruno Mars", "year": 2012}, {"id": "b-Kyra-16", "owner": "Kyra", "title": "Maneater", "artist": "Daryl Hall & John Oates", "year": 1982}, {"id": "b-Kyra-17", "owner": "Kyra", "title": "Stop Loving You", "artist": "TOTO", "year": 1988}, {"id": "b-Kyra-18", "owner": "Kyra", "title": "War", "artist": "Kensington", "year": 2014}, {"id": "b-Kyra-19", "owner": "Kyra", "title": "Out of Touch", "artist": "Daryl Hall & John Oates", "year": 1984}, {"id": "b-Kyra-20", "owner": "Kyra", "title": "Drops of Jupiter", "artist": "Train", "year": 2001}, {"id": "b-Kyra-21", "owner": "Kyra", "title": "Glory Days", "artist": "Bruce Springsteen", "year": 1984}, {"id": "b-Kyra-22", "owner": "Kyra", "title": "Englishman In New York", "artist": "Sting", "year": 1987}, {"id": "b-Kyra-23", "owner": "Kyra", "title": "Listen To The Music", "artist": "The Doobie Brothers", "year": 1972}, {"id": "b-Kyra-24", "owner": "Kyra", "title": "Everywhere", "artist": "Fleetwood Mac", "year": 1987}, {"id": "b-Kyra-25", "owner": "Kyra", "title": "Stargazing", "artist": "Myles Smith", "year": 2024}, {"id": "b-Kyra-26", "owner": "Kyra", "title": "Riptide", "artist": "Vance Joy", "year": 2013}, {"id": "b-Kyra-27", "owner": "Kyra", "title": "Footloose", "artist": "Kenny Loggins", "year": 1984}, {"id": "b-Kyra-28", "owner": "Kyra", "title": "Shotgun", "artist": "George Ezra", "year": 2018}, {"id": "b-Kyra-29", "owner": "Kyra", "title": "September", "artist": "Earth, Wind & Fire", "year": 1978}, {"id": "b-Kyra-30", "owner": "Kyra", "title": "Shut Up and Dance", "artist": "Walk the Moon", "year": 2014}, {"id": "b-Lars-0", "owner": "Lars", "title": "Born To Run", "artist": "Bruce Springsteen", "year": 1975}, {"id": "b-Lars-1", "owner": "Lars", "title": "Thunder Road", "artist": "Bruce Springsteen", "year": 1975}, {"id": "b-Lars-2", "owner": "Lars", "title": "Tenth Avenue Freeze-Out", "artist": "Bruce Springsteen", "year": 1975}, {"id": "b-Lars-3", "owner": "Lars", "title": "Fisherman's Blues", "artist": "The Waterboys", "year": 1988}, {"id": "b-Lars-4", "owner": "Lars", "title": "The Passenger", "artist": "Iggy Pop", "year": 1977}, {"id": "b-Lars-5", "owner": "Lars", "title": "Wish You Were Here", "artist": "Pink Floyd", "year": 1975}, {"id": "b-Lars-6", "owner": "Lars", "title": "Time", "artist": "Pink Floyd", "year": 1973}, {"id": "b-Lars-7", "owner": "Lars", "title": "Money For Nothing", "artist": "Dire Straits", "year": 1985}, {"id": "b-Lars-8", "owner": "Lars", "title": "American Pie", "artist": "Don McLean", "year": 1971}, {"id": "b-Lars-9", "owner": "Lars", "title": "Drive", "artist": "The Cars", "year": 1984}, {"id": "b-Lars-10", "owner": "Lars", "title": "Go Your Own Way", "artist": "Fleetwood Mac", "year": 1976}, {"id": "b-Lars-11", "owner": "Lars", "title": "Burn, Burn, Burn", "artist": "Zach Bryan", "year": 2022}, {"id": "b-Lars-12", "owner": "Lars", "title": "Turn to Stone", "artist": "Electric Light Orchestra", "year": 1977}, {"id": "b-Lars-13", "owner": "Lars", "title": "Heroes", "artist": "David Bowie", "year": 1977}, {"id": "b-Lars-14", "owner": "Lars", "title": "Purple Rain", "artist": "Prince", "year": 1984}, {"id": "b-Lars-15", "owner": "Lars", "title": "Down The River", "artist": "Caamp", "year": 2022}, {"id": "b-Lars-16", "owner": "Lars", "title": "The Boxer", "artist": "Simon & Garfunkel", "year": 1969}, {"id": "b-Lars-17", "owner": "Lars", "title": "Wild World", "artist": "Yusuf / Cat Stevens", "year": 1970}, {"id": "b-Lars-18", "owner": "Lars", "title": "Eleanor Rigby", "artist": "The Beatles", "year": 1966}, {"id": "b-Lars-19", "owner": "Lars", "title": "Love Really Hurts Without you", "artist": "Billy Ocean", "year": 1976}, {"id": "b-Lars-20", "owner": "Lars", "title": "I'd Do Anything For Love", "artist": "Meat Loaf", "year": 1993}, {"id": "b-Lars-21", "owner": "Lars", "title": "Love Hurts", "artist": "Nazareth", "year": 1974}, {"id": "b-Lars-22", "owner": "Lars", "title": "Total Eclipse of the heart", "artist": "Bonnie Tyler", "year": 1983}, {"id": "b-Lars-23", "owner": "Lars", "title": "For What It's Worth", "artist": "Buffalo Springfield", "year": 1966}, {"id": "b-Lars-24", "owner": "Lars", "title": "Message In A Bottle", "artist": "The Police", "year": 1979}, {"id": "b-Lars-25", "owner": "Lars", "title": "Make Believe", "artist": "TOTO", "year": 1982}, {"id": "b-Lars-26", "owner": "Lars", "title": "The Logical Song", "artist": "Supertramp", "year": 1979}, {"id": "b-Lars-27", "owner": "Lars", "title": "(Sittin' On) The Dock of the Bay", "artist": "Otis Redding", "year": 1968}, {"id": "b-Lars-28", "owner": "Lars", "title": "Baby Jane", "artist": "Rod Stewart", "year": 1983}, {"id": "b-Lars-29", "owner": "Lars", "title": "Suspicious Minds", "artist": "Elvis Presley", "year": 1969}, {"id": "b-Tonny-0", "owner": "Tonny", "title": "Black", "artist": "Pearl Jam", "year": 1991}, {"id": "b-Tonny-1", "owner": "Tonny", "title": "Red Red Wine 12' versie", "artist": "UB40", "year": 1983}, {"id": "b-Tonny-2", "owner": "Tonny", "title": "Pamela", "artist": "TOTO", "year": 1988}, {"id": "b-Tonny-3", "owner": "Tonny", "title": "Just Breathe", "artist": "Pearl Jam", "year": 2009}, {"id": "b-Tonny-4", "owner": "Tonny", "title": "No Woman No Cry", "artist": "Bob Marley & The Wailers", "year": 1974}, {"id": "b-Tonny-5", "owner": "Tonny", "title": "Baby, I Love Your Way", "artist": "Big Mountain", "year": 1994}, {"id": "b-Tonny-6", "owner": "Tonny", "title": "Our House", "artist": "Madness", "year": 1982}, {"id": "b-Tonny-7", "owner": "Tonny", "title": "Alive", "artist": "Pearl Jam", "year": 1991}, {"id": "b-Tonny-8", "owner": "Tonny", "title": "Losing My Religion", "artist": "R.E.M.", "year": 1991}, {"id": "b-Tonny-9", "owner": "Tonny", "title": "Society", "artist": "Eddie Vedder", "year": 2007}, {"id": "b-Tonny-10", "owner": "Tonny", "title": "Rooster", "artist": "Alice in Chains", "year": 1992}, {"id": "b-Tonny-11", "owner": "Tonny", "title": "Bitter Sweet Symphony", "artist": "The Verve", "year": 1997}, {"id": "b-Tonny-12", "owner": "Tonny", "title": "Come As You Are", "artist": "Nirvana", "year": 1991}, {"id": "b-Tonny-13", "owner": "Tonny", "title": "Rat in Mi Kitchen", "artist": "UB40", "year": 1986}, {"id": "b-Tonny-14", "owner": "Tonny", "title": "Fly Away", "artist": "Lenny Kravitz", "year": 1998}, {"id": "b-Tonny-15", "owner": "Tonny", "title": "Could You Be Loved", "artist": "Bob Marley & The Wailers", "year": 1980}, {"id": "b-Tonny-16", "owner": "Tonny", "title": "Killing in the Name", "artist": "Rage Against the Machine", "year": 1992}, {"id": "b-Tonny-17", "owner": "Tonny", "title": "Smells Like Teen Spirit", "artist": "Nirvana", "year": 1991}, {"id": "b-Tonny-18", "owner": "Tonny", "title": "Psycho", "artist": "Muse", "year": 2015}, {"id": "b-Tonny-19", "owner": "Tonny", "title": "Remedy", "artist": "The Black Crowes", "year": 1992}, {"id": "b-Tonny-20", "owner": "Tonny", "title": "I Alone", "artist": "Live", "year": 1994}, {"id": "b-Tonny-21", "owner": "Tonny", "title": "Food for Thought", "artist": "UB40", "year": 1980}, {"id": "b-Tonny-22", "owner": "Tonny", "title": "Hard to Handle", "artist": "The Black Crowes", "year": 1990}, {"id": "b-Tonny-23", "owner": "Tonny", "title": "Lightning Crashes", "artist": "Live", "year": 1994}, {"id": "b-Tonny-24", "owner": "Tonny", "title": "Show Me Love", "artist": "Robin S.", "year": 1990}, {"id": "b-Tonny-25", "owner": "Tonny", "title": "Chop Suey!", "artist": "System of a Down", "year": 2001}, {"id": "b-Tonny-26", "owner": "Tonny", "title": "God Is a DJ", "artist": "Faithless", "year": 1998}, {"id": "b-Tonny-27", "owner": "Tonny", "title": "Under the Bridge", "artist": "Red Hot Chili Peppers", "year": 1992}, {"id": "b-Tonny-28", "owner": "Tonny", "title": "Zombie", "artist": "The Cranberries", "year": 1994}, {"id": "b-Tonny-29", "owner": "Tonny", "title": "Creep", "artist": "Radiohead", "year": 1992}, {"id": "b-Joyce-0", "owner": "Joyce", "title": "Rainbow in the Sky", "artist": "DJ Paul Elstak", "year": 1995}, {"id": "b-Joyce-1", "owner": "Joyce", "title": "Luv U More", "artist": "DJ Paul Elstak", "year": 1995}, {"id": "b-Joyce-2", "owner": "Joyce", "title": "No Limit", "artist": "2 Unlimited", "year": 1993}, {"id": "b-Joyce-3", "owner": "Joyce", "title": "Baby One More Time", "artist": "Britney Spears", "year": 1998}, {"id": "b-Joyce-4", "owner": "Joyce", "title": "Captain Jack", "artist": "Captain Jack", "year": 1995}, {"id": "b-Joyce-5", "owner": "Joyce", "title": "L'Amour Toujours", "artist": "Gigi D'Agostino", "year": 1999}, {"id": "b-Joyce-6", "owner": "Joyce", "title": "Als het avond is", "artist": "Suzan & Freek", "year": 2018}, {"id": "b-Joyce-7", "owner": "Joyce", "title": "I Want It That Way", "artist": "Backstreet Boys", "year": 1999}, {"id": "b-Joyce-8", "owner": "Joyce", "title": "Have you ever been Mellow", "artist": "Party Animals", "year": 1993}, {"id": "b-Joyce-9", "owner": "Joyce", "title": "Freed From Desire", "artist": "Gala", "year": 1996}, {"id": "b-Joyce-10", "owner": "Joyce", "title": "We're Going To Ibiza!", "artist": "Vengaboys", "year": 1999}, {"id": "b-Joyce-11", "owner": "Joyce", "title": "Blauwe Dag", "artist": "Suzan & Freek", "year": 2019}, {"id": "b-Joyce-12", "owner": "Joyce", "title": "Als De Morgen Is Gekomen", "artist": "Jan Smit", "year": 2006}, {"id": "b-Joyce-13", "owner": "Joyce", "title": "Huisje op Wielen", "artist": "Frank van Etten", "year": 2017}, {"id": "b-Joyce-14", "owner": "Joyce", "title": "Zwoele Zomernachten", "artist": "Rutger van Barneveld", "year": 2026}, {"id": "b-Joyce-15", "owner": "Joyce", "title": "Girls Just Want to Have Fun", "artist": "Cyndi Lauper", "year": 1983}, {"id": "b-Joyce-16", "owner": "Joyce", "title": "9 to 5", "artist": "Dolly Parton", "year": 1980}, {"id": "b-Joyce-17", "owner": "Joyce", "title": "Bed of Roses", "artist": "Bon Jovi", "year": 1993}, {"id": "b-Joyce-18", "owner": "Joyce", "title": "Echte liefde is te koop", "artist": "Samuel Welten", "year": 2025}, {"id": "b-Joyce-19", "owner": "Joyce", "title": "Perfect", "artist": "Ed Sheeran", "year": 2017}, {"id": "b-Joyce-20", "owner": "Joyce", "title": "Kali", "artist": "Django Wagner", "year": 2009}, {"id": "b-Joyce-21", "owner": "Joyce", "title": "Summer of '69", "artist": "Bryan Adams", "year": 1985}, {"id": "b-Joyce-22", "owner": "Joyce", "title": "Terug in De Tijd", "artist": "Yves Berendse", "year": 2024}, {"id": "b-Joyce-23", "owner": "Joyce", "title": "Last Christmas", "artist": "Wham!", "year": 1984}, {"id": "b-Joyce-24", "owner": "Joyce", "title": "Proud Mary", "artist": "Ike & Tina Turner", "year": 1971}, {"id": "b-Joyce-25", "owner": "Joyce", "title": "The Rose", "artist": "Bette Midler", "year": 1979}, {"id": "b-Joyce-26", "owner": "Joyce", "title": "Through the looking glass", "artist": "Di-rect", "year": 2022}, {"id": "b-Joyce-27", "owner": "Joyce", "title": "Take Me Home, Country Roads", "artist": "John Denver", "year": 1971}, {"id": "b-Joyce-28", "owner": "Joyce", "title": "Massachusetts", "artist": "Bee Gees", "year": 1967}, {"id": "b-Joyce-29", "owner": "Joyce", "title": "Wannabe", "artist": "Spice Girls", "year": 1996}, {"id": "b-Esmee-0", "owner": "Esmee", "title": "Greedy", "artist": "Tate McRae", "year": 2023}, {"id": "b-Esmee-1", "owner": "Esmee", "title": "Sports car", "artist": "Tate McRae", "year": 2025}, {"id": "b-Esmee-2", "owner": "Esmee", "title": "You broke me first", "artist": "Tate McRae", "year": 2020}, {"id": "b-Esmee-3", "owner": "Esmee", "title": "Espresso", "artist": "Sabrina Carpenter", "year": 2024}, {"id": "b-Esmee-4", "owner": "Esmee", "title": "Under the Influence", "artist": "Chris Brown", "year": 2019}, {"id": "b-Esmee-5", "owner": "Esmee", "title": "Yeah 3X", "artist": "Chris Brown", "year": 2010}, {"id": "b-Esmee-6", "owner": "Esmee", "title": "Love Yourself", "artist": "Justin Bieber", "year": 2015}, {"id": "b-Esmee-7", "owner": "Esmee", "title": "Blinding Lights", "artist": "The Weeknd", "year": 2019}, {"id": "b-Esmee-8", "owner": "Esmee", "title": "Die with a smile", "artist": "Bruno Mars & Lady Gaga", "year": 2024}, {"id": "b-Esmee-9", "owner": "Esmee", "title": "Houdini", "artist": "Dua Lipa", "year": 2023}, {"id": "b-Esmee-10", "owner": "Esmee", "title": "As It Was", "artist": "Harry Styles", "year": 2022}, {"id": "b-Esmee-11", "owner": "Esmee", "title": "Messy", "artist": "Lola Young", "year": 2024}, {"id": "b-Esmee-12", "owner": "Esmee", "title": "Viva La Vida", "artist": "Coldplay", "year": 2008}, {"id": "b-Esmee-13", "owner": "Esmee", "title": "Savage Love", "artist": "Jason Derulo", "year": 2020}, {"id": "b-Esmee-14", "owner": "Esmee", "title": "24K Magic", "artist": "Bruno Mars", "year": 2016}, {"id": "b-Lisa-0", "owner": "Lisa", "title": "Drivers License", "artist": "Olivia Rodrigo", "year": 2021}, {"id": "b-Lisa-1", "owner": "Lisa", "title": "Good 4 U", "artist": "Olivia Rodrigo", "year": 2021}, {"id": "b-Lisa-2", "owner": "Lisa", "title": "Vampire", "artist": "Olivia Rodrigo", "year": 2023}, {"id": "b-Lisa-3", "owner": "Lisa", "title": "Cruel Summer", "artist": "Taylor Swift", "year": 2019}, {"id": "b-Lisa-4", "owner": "Lisa", "title": "Blank Space", "artist": "Taylor Swift", "year": 2014}, {"id": "b-Lisa-5", "owner": "Lisa", "title": "The Fate of Ophelia", "artist": "Taylor Swift", "year": 2025}, {"id": "b-Lisa-6", "owner": "Lisa", "title": "Thank u, next", "artist": "Ariana Grande", "year": 2018}, {"id": "b-Lisa-7", "owner": "Lisa", "title": "Positions", "artist": "Ariana Grande", "year": 2020}, {"id": "b-Lisa-8", "owner": "Lisa", "title": "Please Please Please", "artist": "Sabrina Carpenter", "year": 2024}, {"id": "b-Lisa-9", "owner": "Lisa", "title": "Sugardaddy", "artist": "Roxy Dekker", "year": 2024}, {"id": "b-Lisa-10", "owner": "Lisa", "title": "Smoorverliefd", "artist": "Snelle", "year": 2020}, {"id": "b-Lisa-11", "owner": "Lisa", "title": "Duurt Te Lang", "artist": "Davina Michelle", "year": 2018}, {"id": "b-Lisa-12", "owner": "Lisa", "title": "APT.", "artist": "Bruno Mars & ROSÉ", "year": 2024}, {"id": "b-Lisa-13", "owner": "Lisa", "title": "Hij is van mij", "artist": "Maan", "year": 2019}, {"id": "b-Lisa-14", "owner": "Lisa", "title": "Back To Friends", "artist": "sombr", "year": 2024}, {"id": "b-Lisa-15", "owner": "Lisa", "title": "Over Datum", "artist": "Roxy Dekker", "year": 2025}, {"id": "b-Lisa-16", "owner": "Lisa", "title": "Problem", "artist": "Ariana Grande", "year": 2014}, {"id": "b-Lisa-17", "owner": "Lisa", "title": "Sweet Life", "artist": "Frank Ocean", "year": 2012}, {"id": "b-Lisa-18", "owner": "Lisa", "title": "Jij Hebt Mij", "artist": "Roxy Dekker & Kevin", "year": 2026}, {"id": "b-Lisa-19", "owner": "Lisa", "title": "Get Him Back!", "artist": "Olivia Rodrigo", "year": 2023}, {"id": "b-Lisa-20", "owner": "Lisa", "title": "Drop Dead", "artist": "Olivia Rodrigo", "year": 2026}, {"id": "b-Lisa-21", "owner": "Lisa", "title": "Into You", "artist": "Ariana Grande", "year": 2016}, {"id": "b-Lisa-22", "owner": "Lisa", "title": "My Boo", "artist": "Usher & Alicia Keys", "year": 2004}, {"id": "b-Lisa-23", "owner": "Lisa", "title": "The Visitor", "artist": "Sienna Spiro", "year": 2026}, {"id": "b-Lisa-24", "owner": "Lisa", "title": "Superstar", "artist": "Roxy Dekker", "year": 2026}, {"id": "b-Lisa-25", "owner": "Lisa", "title": "DtMF", "artist": "Bad Bunny", "year": 2025}, {"id": "b-Lisa-26", "owner": "Lisa", "title": "Upgrade U", "artist": "Beyoncé & Jay-Z", "year": 2006}, {"id": "b-Lisa-27", "owner": "Lisa", "title": "Just Keep Watching", "artist": "Tate McRae", "year": 2025}, {"id": "b-Lisa-28", "owner": "Lisa", "title": "Nobody Gets Me", "artist": "SZA", "year": 2022}, {"id": "b-Lisa-29", "owner": "Lisa", "title": "Can't Feel My Face", "artist": "The Weeknd", "year": 2015}, {"id": "b-Kerst-0", "owner": "Kerst", "title": "All I Want for Christmas Is You", "artist": "Mariah Carey", "year": 1994}, {"id": "b-Kerst-1", "owner": "Kerst", "title": "Last Christmas", "artist": "Wham!", "year": 1984}, {"id": "b-Kerst-2", "owner": "Kerst", "title": "Fairytale of New York", "artist": "The Pogues & Kirsty MacColl", "year": 1987}, {"id": "b-Kerst-3", "owner": "Kerst", "title": "Feliz Navidad", "artist": "José Feliciano", "year": 1970}, {"id": "b-Kerst-4", "owner": "Kerst", "title": "Jingle Bell Rock", "artist": "Bobby Helms", "year": 1957}, {"id": "b-Kerst-5", "owner": "Kerst", "title": "Rockin' Around the Christmas Tree", "artist": "Brenda Lee", "year": 1958}, {"id": "b-Kerst-6", "owner": "Kerst", "title": "Do They Know It's Christmas?", "artist": "Band Aid", "year": 1984}, {"id": "b-Kerst-7", "owner": "Kerst", "title": "Happy Xmas (War Is Over)", "artist": "John Lennon & Yoko Ono", "year": 1971}, {"id": "b-Kerst-8", "owner": "Kerst", "title": "Santa Tell Me", "artist": "Ariana Grande", "year": 2014}, {"id": "b-Kerst-9", "owner": "Kerst", "title": "Underneath the Tree", "artist": "Kelly Clarkson", "year": 2013}, {"id": "b-Kerst-10", "owner": "Kerst", "title": "Merry Christmas Everyone", "artist": "Shakin' Stevens", "year": 1985}, {"id": "b-Kerst-11", "owner": "Kerst", "title": "Wonderful Christmastime", "artist": "Paul McCartney", "year": 1979}, {"id": "b-Kerst-12", "owner": "Kerst", "title": "Step Into Christmas", "artist": "Elton John", "year": 1973}, {"id": "b-Kerst-13", "owner": "Kerst", "title": "White Christmas", "artist": "Bing Crosby", "year": 1942}, {"id": "b-Kerst-14", "owner": "Kerst", "title": "Mistletoe", "artist": "Justin Bieber", "year": 2011}, {"id": "b-Kerst-15", "owner": "Kerst", "title": "Christmas Lights", "artist": "Coldplay", "year": 2010}, {"id": "b-Kerst-16", "owner": "Kerst", "title": "Thank God It's Christmas", "artist": "Queen", "year": 1984}, {"id": "b-Kerst-17", "owner": "Kerst", "title": "Lonely This Christmas", "artist": "Mud", "year": 1974}, {"id": "b-Kerst-18", "owner": "Kerst", "title": "Merry Xmas Everybody", "artist": "Slade", "year": 1973}, {"id": "b-Kerst-19", "owner": "Kerst", "title": "Santa Baby", "artist": "Eartha Kitt", "year": 1953}, {"id": "b-Kerst-20", "owner": "Kerst", "title": "Blue Christmas", "artist": "Elvis Presley", "year": 1957}, {"id": "b-Kerst-21", "owner": "Kerst", "title": "Mary's Boy Child / Oh My Lord", "artist": "Boney M.", "year": 1978}, {"id": "b-Kerst-22", "owner": "Kerst", "title": "Snowman", "artist": "Sia", "year": 2017}, {"id": "b-Kerst-23", "owner": "Kerst", "title": "Merry Christmas", "artist": "Ed Sheeran & Elton John", "year": 2021}];
 // groep of solo per artiest (uit de kolom 'Groep/Solo' in Excel)
 const ARTIST_KIND = {"justin de wildt": "Solo", "abba": "Groep", "henk wijngaard": "Solo", "madonna": "Solo", "whitney houston": "Solo", "michael jackson": "Solo", "normaal": "Groep", "total touch": "Groep", "marco borsato": "Solo", "lady gaga": "Solo", "snollebollekes": "Groep", "wham!": "Groep", "elvis presley": "Solo", "ariana grande": "Solo", "pitbull": "Solo", "katy perry": "Solo", "haddaway": "Solo", "vengaboys": "Groep", "snap!": "Groep", "nick kamen": "Solo", "kensington": "Groep", "village people": "Groep", "joost klein": "Solo", "corona": "Groep", "het goede doel": "Groep", "van dik hout": "Groep", "rowwen hèze": "Groep", "frank boeijen groep": "Groep", "whitesnake": "Groep", "scorpions": "Groep", "electric light orchestra": "Groep", "tino martin": "Solo", "wim sonneveld": "Solo", "andré hazes": "Solo", "bob marley & the wailers": "Groep", "henk westerbroek": "Solo", "hero": "Solo", "jannes": "Solo", "billy joel": "Solo", "bros": "Groep", "u2": "Groep", "cock robin": "Groep", "patrick hernandez": "Solo", "la bouche": "Groep", "robin s.": "Solo", "abel": "Groep", "mr. mister": "Groep", "django wagner": "Solo", "bryan adams": "Solo", "rob de nijs": "Solo", "alex warren": "Solo", "mark ambor": "Solo", "paul simon": "Solo", "dexys midnight runners": "Groep", "fleetwood mac": "Groep", "james blunt": "Solo", "dotan": "Solo", "jamie miller": "Solo", "djo": "Solo", "shaboozey": "Solo", "bruno mars": "Solo", "daryl hall & john oates": "Groep", "toto": "Groep", "train": "Groep", "bruce springsteen": "Solo", "sting": "Solo", "the doobie brothers": "Groep", "myles smith": "Solo", "vance joy": "Solo", "kenny loggins": "Solo", "george ezra": "Solo", "earth, wind & fire": "Groep", "walk the moon": "Groep", "the waterboys": "Groep", "iggy pop": "Solo", "pink floyd": "Groep", "dire straits": "Groep", "don mclean": "Solo", "the cars": "Groep", "zach bryan": "Solo", "david bowie": "Solo", "prince": "Solo", "caamp": "Groep", "simon & garfunkel": "Groep", "yusuf / cat stevens": "Solo", "the beatles": "Groep", "billy ocean": "Solo", "meat loaf": "Solo", "nazareth": "Groep", "bonnie tyler": "Solo", "buffalo springfield": "Groep", "the police": "Groep", "supertramp": "Groep", "otis redding": "Solo", "rod stewart": "Solo", "pearl jam": "Groep", "ub40": "Groep", "big mountain": "Groep", "madness": "Groep", "r.e.m.": "Groep", "eddie vedder": "Solo", "alice in chains": "Groep", "the verve": "Groep", "nirvana": "Groep", "lenny kravitz": "Solo", "rage against the machine": "Groep", "muse": "Groep", "the black crowes": "Groep", "live": "Groep", "system of a down": "Groep", "faithless": "Groep", "red hot chili peppers": "Groep", "the cranberries": "Groep", "radiohead": "Groep", "dj paul elstak": "Solo", "2 unlimited": "Groep", "britney spears": "Solo", "captain jack": "Groep", "gigi d'agostino": "Solo", "suzan & freek": "Groep", "backstreet boys": "Groep", "party animals": "Groep", "gala": "Solo", "jan smit": "Solo", "frank van etten": "Solo", "rutger van barneveld": "Solo", "cyndi lauper": "Solo", "dolly parton": "Solo", "bon jovi": "Groep", "samuel welten": "Solo", "ed sheeran": "Solo", "yves berendse": "Solo", "ike & tina turner": "Groep", "bette midler": "Solo", "di-rect": "Groep", "john denver": "Solo", "bee gees": "Groep", "spice girls": "Groep", "tate mcrae": "Solo", "sabrina carpenter": "Solo", "chris brown": "Solo", "justin bieber": "Solo", "the weeknd": "Solo", "bruno mars & lady gaga": "Samenwerking", "dua lipa": "Solo", "harry styles": "Solo", "lola young": "Solo", "coldplay": "Groep", "jason derulo": "Solo", "olivia rodrigo": "Solo", "taylor swift": "Solo", "roxy dekker": "Solo", "snelle": "Solo", "davina michelle": "Solo", "bruno mars & rosé": "Samenwerking", "maan": "Solo", "sombr": "Solo", "frank ocean": "Solo", "roxy dekker & kevin": "Samenwerking", "usher & alicia keys": "Samenwerking", "sienna spiro": "Solo", "bad bunny": "Solo", "beyoncé & jay-z": "Samenwerking", "sza": "Solo", "mariah carey": "Solo", "the pogues & kirsty maccoll": "Samenwerking", "josé feliciano": "Solo", "bobby helms": "Solo", "brenda lee": "Solo", "band aid": "Groep", "john lennon & yoko ono": "Samenwerking", "kelly clarkson": "Solo", "shakin' stevens": "Solo", "paul mccartney": "Solo", "elton john": "Solo", "bing crosby": "Solo", "queen": "Groep", "mud": "Groep", "slade": "Groep", "eartha kitt": "Solo", "boney m.": "Groep", "sia": "Solo", "ed sheeran & elton john": "Samenwerking", "bob marley & the wailors": "Groep", "eddy vedder": "Solo", "gigi d'agostini": "Solo"};
 function kindOf(s){ return s ? ARTIST_KIND[String(s.artist || '').trim().toLowerCase()] || null : null; }
+/* ---------- foto's van spelers → cartoon (alles op het apparaat zelf, niets gaat naar internet) ---------- */
+const AV = {};                                   // pid → cartoon (data-url)
+function avHtml(pid, name, cls){
+  const src = AV[pid];
+  return src ? `<span class="av ${cls || ''}" data-av="${esc(pid)}" data-nm="${esc(name || '')}"><img src="${src}" alt=""></span>` : `<span class="av none ${cls || ''}" data-av="${esc(pid)}" data-nm="${esc(name || '')}">${esc(String(name || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
+}
+// nieuwe cartoon binnen: overal waar deze speler staat meteen bijwerken
+function refreshAv(pid){
+  document.querySelectorAll('[data-av]').forEach(el => { if(el.dataset.av !== pid) return; const cls = [...el.classList].filter(c => c !== 'av' && c !== 'none').join(' '); el.outerHTML = avHtml(pid, el.dataset.nm, cls); });
+}
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+// foto vierkant bijsnijden en klein maken
+async function photoFromFile(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await loadImg(url), N = 256, c = document.createElement('canvas');
+    c.width = c.height = N;
+    const s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = Math.max(0, (img.naturalHeight - s) / 2 - s * 0.06);
+    c.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, N, N);
+    return c.toDataURL('image/jpeg', 0.8);
+  }finally{ URL.revokeObjectURL(url); }
+}
+// cartoon-effect: kleuren gladstrijken, vlakke kleuren, felle tinten en zwarte lijnen
+async function cartoonify(src){
+  const img = await loadImg(src), N = 256, c = document.createElement('canvas');
+  c.width = c.height = N; const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, N, N);
+  const id = x.getImageData(0, 0, N, N), d = id.data;
+  let a = new Float32Array(N * N * 3);
+  for(let i = 0; i < N * N; i++){ a[i*3] = d[i*4]; a[i*3+1] = d[i*4+1]; a[i*3+2] = d[i*4+2]; }
+  // 1) randbewust gladstrijken (een paar keer)
+  for(let it = 0; it < 3; it++){
+    const b = new Float32Array(a.length);
+    for(let y = 0; y < N; y++) for(let xx = 0; xx < N; xx++){
+      const o = (y * N + xx) * 3; let r = 0, g = 0, bl = 0, w = 0;
+      for(let dy = -2; dy <= 2; dy++){ const yy = y + dy; if(yy < 0 || yy >= N) continue;
+        for(let dx = -2; dx <= 2; dx++){ const x2 = xx + dx; if(x2 < 0 || x2 >= N) continue;
+          const q = (yy * N + x2) * 3, dr = a[q] - a[o], dg = a[q+1] - a[o+1], db = a[q+2] - a[o+2];
+          const ww = Math.exp(-(dr*dr + dg*dg + db*db) / 1800 - (dx*dx + dy*dy) / 8);
+          r += a[q] * ww; g += a[q+1] * ww; bl += a[q+2] * ww; w += ww; } }
+      b[o] = r / w; b[o+1] = g / w; b[o+2] = bl / w;
+    }
+    a = b;
+  }
+  // 2) lijnen zoeken op de gladde foto
+  const L = new Float32Array(N * N);
+  for(let i = 0; i < N * N; i++) L[i] = a[i*3] * 0.3 + a[i*3+1] * 0.59 + a[i*3+2] * 0.11;
+  const E = new Float32Array(N * N);
+  for(let y = 1; y < N - 1; y++) for(let xx = 1; xx < N - 1; xx++){
+    const k = (yy, x2) => L[yy * N + x2];
+    const gx = -k(y-1,xx-1) - 2*k(y,xx-1) - k(y+1,xx-1) + k(y-1,xx+1) + 2*k(y,xx+1) + k(y+1,xx+1);
+    const gy = -k(y-1,xx-1) - 2*k(y-1,xx) - k(y-1,xx+1) + k(y+1,xx-1) + 2*k(y+1,xx) + k(y+1,xx+1);
+    E[y * N + xx] = Math.hypot(gx, gy);
+  }
+  // 3) vlakke, vrolijke kleuren + lijnen
+  for(let i = 0; i < N * N; i++){
+    let r = a[i*3], g = a[i*3+1], bl = a[i*3+2];
+    const l = (r + g + bl) / 3;
+    r = l + (r - l) * 1.45; g = l + (g - l) * 1.45; bl = l + (bl - l) * 1.45;        // feller
+    const q = v => Math.round(Math.max(0, Math.min(255, (v - 128) * 1.12 + 140)) / 255 * 5) / 5 * 255;
+    r = q(r); g = q(g); bl = q(bl);
+    const e = Math.max(0, Math.min(1, (E[i] - 55) / 45));                         // zwarte stripranden
+    d[i*4] = r * (1 - e) + 28 * e; d[i*4+1] = g * (1 - e) + 20 * e; d[i*4+2] = bl * (1 - e) + 40 * e; d[i*4+3] = 255;
+  }
+  x.putImageData(id, 0, 0);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+// de live omzetting: foto → cartoon, met een glimmende scanlijn
+function cartoonRevealHtml(orig, cart, name){
+  return `<div class="cr"><div class="cr-pic"><img class="cr-o" src="${orig}" alt=""><img class="cr-c" src="${cart}" alt=""><i class="cr-scan"></i>
+    <b class="cr-sp s1">✨</b><b class="cr-sp s2">✨</b><b class="cr-sp s3">⭐</b></div>
+    <div class="cr-cap"><span class="cr-c1">✨ ${esc(name)} wordt een cartoon…</span><span class="cr-c2">Tadaa! 🎉</span></div></div>`;
+}
 function kindLabel(k){ return { Groep:'👥 Groep', Solo:'👤 Solo', Samenwerking:'🤝 Samenwerking' }[k] || 'Onbekend'; }
 
 /* ===== Opslag (blijft bewaard in deze browser) ===== */
@@ -3454,7 +3564,7 @@ function renderLobby(){
   const ps = Object.entries(g.players || {});
   $('lobby-count').textContent = ps.length ? `Deelnemers (${ps.length})` : 'Deelnemers';
   $('lobby-list').innerHTML = ps.length
-    ? ps.map(([pid, p]) => `<span class="pp ${mpLinks[pid] ? '' : 'off'}">📱 ${esc(p.name)}</span>`).join('')
+    ? ps.map(([pid, p]) => `<span class="pp ${mpLinks[pid] ? '' : 'off'}">${avHtml(pid, p.name)}${esc(p.name)}${p.avatar ? '' : ' <small style="opacity:.6">📷?</small>'}</span>`).join('')
     : `<div class="mp-note">Nog niemand… ${mpStatus === 'offline' ? '(geen internetverbinding)' : 'Scan de QR-code om mee te doen.'}</div>`;
 }
 $('lobby-start').addEventListener('click', () => { unlockAudio(); startGame(); });
@@ -3741,9 +3851,19 @@ function mpOnData(link, msg){
     if(gMode() === 'turn' && g.phase === 'guess' && !g.turn) g.turn = msg.pid;     // eerste team dat binnenkomt
     mpLinks[msg.pid] = link; link.pid = msg.pid;
     save(); sendState(msg.pid); renderMp();
+    Object.entries(g.players).forEach(([x, q]) => { if(q.avatar) link.send({ t:'av', pid:x, img:q.avatar }); });
     return;
   }
   const pid = link.pid, p = pid && g.players[pid], m = gMode();
+  if(msg.t === 'photo' && p && typeof msg.img === 'string' && /^data:image\/jpeg;base64,/.test(msg.img) && msg.img.length < 160000){
+    cartoonify(msg.img).then(cart => {
+      p.avatar = cart; AV[pid] = cart; save();
+      Object.values(mpLinks).forEach(l => { try{ l && l.send({ t:'av', pid, img:cart }); }catch(e){} });
+      refreshAv(pid); renderMp(); renderLobby();
+      if(!msg.auto) showCartoonPop(msg.img, cart, p.name);
+    }).catch(() => {});
+    return;
+  }
   if(msg.t === 'owner' && p && msg.round === g.round && ownerAsk() && !g.ownerQ.guesses[pid] && famOwners().includes(msg.guess)){
     g.ownerQ.guesses[pid] = msg.guess;
     save(); sendState(pid); renderMp(); renderModebar(); hostUI(); return;
@@ -3815,10 +3935,10 @@ function sendState(pid, extra){
                task:b.task, tried:b.tried, result:b.result, placer:b.placer || null, partial:!!b.partial,
                rt:b.winner ? b.rt : null, myTime:(b.times || {})[pid] != null ? b.times[pid] : null,
                placerName:b.placer && g.players[b.placer] ? g.players[b.placer].name : null } : null,
-    ver:APP_VER, others:othersFor(pid), stealLeft:canSteal(pid) ? stealLeft() : 0,
+    ver:APP_VER, hasAv:!!p.avatar, others:othersFor(pid), stealLeft:canSteal(pid) ? stealLeft() : 0,
     start:g.phase === 'start' && g.start && g.players[g.start.pid] ? { pid:g.start.pid, name:g.players[g.start.pid].name, placed:!!g.start.placed } : null,
     board:board(), ended:g.phase === 'ended', podium:g.phase === 'ended' ? g.podium : null, awards:g.phase === 'ended' ? g.awards : null,
-    lobby:g.phase === 'lobby' ? Object.values(g.players).map(x => x.name) : null
+    lobby:g.phase === 'lobby' ? Object.entries(g.players).map(([x, q]) => ({ pid:x, name:q.name })) : null
   }, extra || {}));
 }
 // tijdlijnen van de andere spelers; van wie aan de beurt is ook waar hij de kaart nu heeft liggen
@@ -3999,7 +4119,7 @@ function renderModebar(){
   const m = gMode(); let h = '', cls = 'modebar', color = null;
   if(g.phase === 'start' && g.start && g.players[g.start.pid]){
     const n = esc(g.players[g.start.pid].name), left = startQueue().filter(x => x !== g.start.pid).length;
-    h = `<div class="big">🎁 ${n}, dit is jullie startkaart!</div><div class="sub">${g.start.placed ? '📌 De kaart ligt nu op de tijdlijn van ' + n + ' ✓' : revealed ? 'De kaart wordt op de tijdlijn gelegd…' : 'Luister naar het nummer en tik daarna op <b>Laat antwoord zien</b>'}${left ? ` · nog ${left} ${left === 1 ? 'startkaart' : 'startkaarten'}` : ''}</div>`;
+    h = `<div style="margin-bottom:6px">${avHtml(g.start.pid, g.players[g.start.pid].name, 'lg')}</div><div class="big">🎁 ${n}, dit is jullie startkaart!</div><div class="sub">${g.start.placed ? '📌 De kaart ligt nu op de tijdlijn van ' + n + ' ✓' : revealed ? 'De kaart wordt op de tijdlijn gelegd…' : 'Luister naar het nummer en tik daarna op <b>Laat antwoord zien</b>'}${left ? ` · nog ${left} ${left === 1 ? 'startkaart' : 'startkaarten'}` : ''}</div>`;
   }else if(m === 'turn' && g.turn && g.players[g.turn]){
     const n = esc(g.players[g.turn].name);
     if(g.phase === 'reveal' && g.players[g.turn].last && g.players[g.turn].last.round === g.round){
@@ -4044,6 +4164,10 @@ function renderModebar(){
   if(g.xmasRound && g.phase !== 'lobby'){
     if(h) h = '<div class="xmaslabel">🎄 Kerstronde</div>' + h;
     else{ h = '<div class="big">🎄 Kerstronde!</div><div class="sub">Een kerstnummer – raad maar!</div>'; cls += ' xmasbar'; }
+  }
+  if(h && g.phase !== 'start' && g.phase !== 'lobby'){
+    const who = m === 'turn' ? g.turn : m === 'buzzer' && g.buzz ? (g.buzz.placer || g.buzz.winner) : null;
+    if(who && g.players[who]) h = `<div style="margin-bottom:6px">${avHtml(who, g.players[who].name, 'lg')}</div>` + h;
   }
   bar.className = cls; bar.innerHTML = h; bar.style.display = h ? 'block' : 'none';
   setBorder(color);
@@ -4098,15 +4222,15 @@ function awardsData(){
 function awardsHtml(list, me){
   if(!list || !list.length) return '';
   return `<div class="panel pd"><div class="pd-title">🏅 Prijsjes</div><div class="awards">${list.map((a, i) => `<div class="award ${a.pid === me ? 'me' : ''}" style="animation-delay:${0.15 * i}s">
-    <div class="ai">${a.icon}</div><div class="at">${esc(a.title)}</div><div class="an">${esc(a.name)}</div><div class="ad">${esc(a.detail)}</div></div>`).join('')}</div></div>`;
+    <div class="ai">${a.icon}</div><div class="at">${esc(a.title)}</div><div class="an">${avHtml(a.pid, a.name, 'sm')}${esc(a.name)}</div><div class="ad">${esc(a.detail)}</div></div>`).join('')}</div></div>`;
 }
 function podiumHtml(pd, me){
   const r = pd.rows, col = (i, cls) => r[i]
-    ? `<div class="pd-col ${cls}"><div class="pd-name">${esc(r[i].name)}</div><div class="pd-val">${esc(r[i].value)}</div><div class="pd-step">${i + 1}</div></div>`
+    ? `<div class="pd-col ${cls}"><div class="pd-av">${avHtml(r[i].pid, r[i].name, cls === 'p1' ? 'xl' : 'lg')}</div><div class="pd-name">${esc(r[i].name)}</div><div class="pd-val">${esc(r[i].value)}</div><div class="pd-step">${i + 1}</div></div>`
     : `<div class="pd-col ${cls} empty"><div class="pd-name">&nbsp;</div><div class="pd-val">&nbsp;</div><div class="pd-step">${i + 1}</div></div>`;
   return `<div class="panel pd"><div class="pd-title">${pd.title}</div>
     <div class="podium">${col(1, 'p2')}${col(0, 'p1')}${col(2, 'p3')}</div>
-    <ol class="pd-rest">${r.map((x, i) => `<li class="${x.pid === me ? 'me' : ''}"><span class="r">${i + 1}</span><span class="nm">${esc(x.name)}</span><span class="v">${esc(x.value)}</span>${x.time ? `<span class="t">⏱ ${x.time}</span>` : ''}</li>`).join('')}</ol>
+    <ol class="pd-rest">${r.map((x, i) => `<li class="${x.pid === me ? 'me' : ''}"><span class="r">${i + 1}</span><span class="nm">${avHtml(x.pid, x.name, 'sm')}${esc(x.name)}</span><span class="v">${esc(x.value)}</span>${x.time ? `<span class="t">⏱ ${x.time}</span>` : ''}</li>`).join('')}</ol>
     <div class="pd-note">${pd.note}</div></div>`;
 }
 function mpEnd(){
@@ -4130,16 +4254,34 @@ function renderSideboard(){
       else st = stepOf(b.pid) === 'done' ? '✓' : '⏳';
     }else if(ownerAsk()) st = g.ownerQ.guesses[b.pid] ? '✓' : '👪';
     const bump = sbPrev[b.pid] != null && b.cards > sbPrev[b.pid] ? ' bump' : '';
-    return `<div class="sb-row${mpLinks[b.pid] ? '' : ' off'}${bump}"><span class="sb-r">${i + 1}</span><span class="sb-n">${esc(b.name)}</span><span class="sb-st">${st}</span>
+    return `<div class="sb-row${mpLinks[b.pid] ? '' : ' off'}${bump}"><span class="sb-r">${i + 1}</span><span class="sb-n">${avHtml(b.pid, b.name, 'sm')}${esc(b.name)}</span><span class="sb-st">${st}</span>
       <span class="sb-v">🃏 ${b.cards}${m === 'points' ? ` · ${b.score}pt` : ''}${jokersOn() ? ` · 🎟️${p.jokers || 0}` : ''}${fam ? ` · 👪${S.fam || 0}` : ''}</span></div>`;
   }).join('');
   sbPrev = Object.fromEntries(board().map(b => [b.pid, b.cards]));
   el.classList.add('has');
   el.innerHTML = `<div class="sb-title">📊 Live stand</div>${rows}<div class="sb-foot">Ronde ${g.round || 0} · ${MODES[m].icon} ${MODES[m].name}</div>`;
 }
+// de live omzetting op het grote scherm (in de lobby groot, tijdens het spel klein in de hoek)
+const crQueue = [];
+function showCartoonPop(orig, cart, name){
+  crQueue.push({ orig, cart, name });
+  if(crQueue.length === 1) nextCartoonPop();
+}
+function nextCartoonPop(){
+  const it = crQueue[0]; if(!it) return;
+  const big = $('s-lobby').classList.contains('active');
+  const el = document.createElement('div');
+  el.className = 'crpop' + (big ? '' : ' mini');
+  el.innerHTML = `<div class="crbox">${cartoonRevealHtml(it.orig, it.cart, it.name)}</div>`;
+  document.body.appendChild(el);
+  el.onclick = () => done();
+  const tm = setTimeout(done, big ? 5200 : 4600);
+  function done(){ clearTimeout(tm); if(!el.isConnected) return; el.remove(); crQueue.shift(); nextCartoonPop(); }
+}
 function renderMp(){
   const g = store.game;
   if(!g) return;
+  Object.entries(g.players || {}).forEach(([k, q]) => { if(q.avatar) AV[k] = q.avatar; });
   renderSideboard();
   $('mp-codetxt').textContent = g.code || '····';
   const list = board(), m = gMode();
@@ -4165,7 +4307,7 @@ function renderMp(){
       }
     }
     const sc = (g.steals && g.steals[b.pid] && g.phase !== 'reveal' ? '🦹 ' : '') + (jokersOn() ? `🎟️${p.jokers || 0} · ` : '') + (['timeline','turn','buzzer'].includes(m) ? `🃏${b.cards}` : `${b.score}<small>pt</small> · 🃏${b.cards}`);
-    return `<div class="mp-row ${online ? '' : 'off'}"><span class="nm">${esc(b.name)}</span>${right}<span class="sc">${sc}</span></div>`;
+    return `<div class="mp-row ${online ? '' : 'off'}"><span class="nm">${avHtml(b.pid, b.name, 'sm')}${esc(b.name)}</span>${right}<span class="sc">${sc}</span></div>`;
   });
   $('mp-list').innerHTML = rows.join('');
   const active = list.filter(b => stepOf(b.pid) !== 'watch');
@@ -4259,7 +4401,33 @@ function playerApp(){
   let link = null, st = null, connected = false, status = '', retryT = null;
   let view = '', viewRound = -1, draft = null, placePos = null, placeRound = -1, shownResult = -1, busy = false, stealPlacing = -1;
   let tlSel = null, tlAutoKey = '', stealDeadline = 0, picking = false, tapAt = 0, stealAsked = -1;
-  let ownKey = '', ownAskAt = {}, ownSeen = -1;
+  let ownKey = '', ownAskAt = {}, ownSeen = -1, photoSent = false;
+  if(me.avatar) AV[me.pid] = me.avatar;
+  /* ---------- foto maken → cartoon ---------- */
+  const camIn = document.createElement('input');
+  camIn.type = 'file'; camIn.accept = 'image/*'; camIn.setAttribute('capture', 'user'); camIn.style.display = 'none';
+  document.body.appendChild(camIn);
+  const takePhoto = () => { camIn.value = ''; camIn.click(); };
+  camIn.onchange = async () => {
+    const f = camIn.files && camIn.files[0]; if(!f) return;
+    const pop = document.createElement('div');
+    pop.className = 'crpop'; pop.innerHTML = '<div class="crbox"><div class="cr"><div class="cr-cap" style="height:auto">📸 Even geduld…</div></div></div>';
+    document.body.appendChild(pop);
+    try{
+      const orig = await photoFromFile(f), cart = await cartoonify(orig);
+      me.photo = orig; me.avatar = cart; saveMe(); AV[me.pid] = cart;
+      if(link && connected){ link.send({ t:'photo', img:orig }); photoSent = true; }
+      pop.innerHTML = `<div class="crbox">${cartoonRevealHtml(orig, cart, me.name || 'Jij')}
+        <div class="crbtns"><button class="btn btn-ghost" id="cr-again">📷 Opnieuw</button><button class="btn btn-main" id="cr-ok">Top!</button></div></div>`;
+      pop.querySelector('#cr-again').onclick = () => { pop.remove(); takePhoto(); };
+      pop.querySelector('#cr-ok').onclick = () => pop.remove();
+      refreshAv(me.pid); renderTop();
+      if(st && st.phase === 'lobby'){ view = ''; render(); }
+    }catch(e){
+      pop.innerHTML = '<div class="crbox"><div class="cr"><p>Die foto lukte niet. Probeer het nog eens.</p><button class="btn btn-main" id="cr-ok">Oké</button></div></div>';
+      pop.querySelector('#cr-ok').onclick = () => pop.remove();
+    }
+  };
 
   /* ---------- meedoen ---------- */
   function joinScreen(err){
@@ -4277,7 +4445,7 @@ function playerApp(){
         <button class="btn btn-main">Meedoen</button>
       </form>
       <p class="tip"><a href="./#toevoegen" style="color:var(--aqua-soft);font-weight:600">＋ Zelf een nummer toevoegen aan de lijst</a></p>
-      <div class="verlabel">versie 23-12 15:58</div>
+      <div class="verlabel">versie 23-12 16:55</div>
       ${standalone ? '' : `<p class="tip">Tip: zet deze app op je beginscherm.<br>iPhone: deelknop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p>`}`;
     $('pj').addEventListener('submit', e => {
       e.preventDefault();
@@ -4289,7 +4457,7 @@ function playerApp(){
     });
   }
   function connect(){
-    clearTimeout(retryT);
+    clearTimeout(retryT); photoSent = false;
     if(link) link.close();
     status = 'connecting'; view = ''; render();
     link = Net.join(me.code, {
@@ -4314,8 +4482,10 @@ function playerApp(){
             return;
           }
         }
+        if(d.t === 'av'){ AV[d.pid] = d.img; refreshAv(d.pid); return; }
         if(d.t === 'state'){
           st = d; busy = false;
+          if(me.photo && d.hasAv === false && !photoSent){ photoSent = true; link.send({ t:'photo', img:me.photo, auto:true }); }
           if(d.stealLeft) stealDeadline = Date.now() + d.stealLeft; else if(!d.canSteal) stealDeadline = 0;
           const ok2 = d.ownerQ ? d.round + ':' + d.ownerQ.phase : '';
           if(ok2 !== ownKey){ ownKey = ok2; view = ''; }        // naam op het kaartje erbij: opnieuw tekenen
@@ -4338,10 +4508,11 @@ function playerApp(){
     return `<div class="p-top" id="p-top">
       <div class="p-me"><i class="conn ${connected ? 'ok' : ''}"></i><span>${esc(me.name || '')}</span></div>
       <div class="p-score">${s ? `${['timeline','turn','buzzer'].includes(st.mode) ? '' : `<span class="chip">⭐ <b>${s.score}</b></span>`}<span class="chip">🃏 <b>${s.timeline.length}</b>/${TL_MAX}</span>${st.jokersOn ? `<span class="chip jok">🎟️ <b>${s.jokers}</b></span>` : ''}` : ''}
+        <button class="chip p-cam" id="p-cam" title="Maak een foto van jezelf">${avHtml(me.pid, me.name)}📷</button>
         <button class="chip" id="p-leave" style="cursor:pointer">✕</button></div></div>`;
   }
   function renderTop(){ const t = $('p-top'); if(!t) return; t.outerHTML = topHtml(); bindTop(); }
-  function bindTop(){ $('p-leave').onclick = () => ask('Wil je het spel verlaten?', 'Verlaten').then(y => { if(y){ st = null; joinScreen(); } }); }
+  function bindTop(){ const c = $('p-cam'); if(c) c.onclick = takePhoto; $('p-leave').onclick = () => ask('Wil je het spel verlaten?', 'Verlaten').then(y => { if(y){ st = null; joinScreen(); } }); }
 
   /* ---------- bevestigen (eigen venster) ---------- */
   function ask(text, yes){
@@ -4414,7 +4585,7 @@ function playerApp(){
       if(o.pend.pos != null) items.splice(Math.min(o.pend.pos, o.timeline.length), 0, cardHtml({}, { cls:'new peek' + (o.pend.final ? ' final' : ''), guess:true, tag:o.pend.final ? '✓ gelegd' : '✋' }));
       note = `<div class="mp-note" style="margin:-4px 0 10px">${o.pend.final ? '✓ ' + esc(o.name) + ' heeft de kaart hier ingeleverd' : o.pend.pos == null ? '⏳ ' + esc(o.name) + ' heeft de kaart nog niet in de tijdlijn gelegd…' : '● Live: hier legt ' + esc(o.name) + ' de kaart nu neer'}</div>`;
     }
-    return tabs + `<label style="margin-bottom:10px">Tijdlijn van ${esc(o.name)}</label>` + note + gridHtml(items);
+    return tabs + `<label style="margin-bottom:10px">${avHtml(o.pid, o.name, 'sm')}Tijdlijn van ${esc(o.name)}</label>` + note + gridHtml(items);
   }
   const tlPanel = () => `<div class="panel"><div id="p-tlpanel">${tlPanelInner()}</div></div>`;
   function refreshTl(){ const el = $('p-tlpanel'); if(el && st) el.innerHTML = tlPanelInner(); }
@@ -4481,7 +4652,7 @@ function playerApp(){
     el.id = 'p-stealpop'; el.className = 'stealpop';
     el.innerHTML = `<div class="stealbox">
         <div class="sp-ico">🦹</div>
-        <h2>Wil je stelen?</h2>
+        <h2>Wil je stelen?</h2><div style="margin:4px 0 8px">${avHtml(placer.pid, placer.name, 'lg')}</div>
         <p><b>${esc(placer.name)}</b> heeft de kaart ingeleverd. Ligt de kaart volgens jou op de verkeerde plek? Steel hem dan met een joker en leg hem in jouw eigen tijdlijn.</p>
         <div class="stealtimer sp-timer"></div>
         <div class="sp-tl"><div class="sp-lbl">Tijdlijn van ${esc(placer.name)}</div>${gridHtml(items)}</div>
@@ -4533,6 +4704,7 @@ function playerApp(){
     view = k; viewRound = st.round;
     pw.innerHTML = topHtml() + `
       <div class="p-round">Startkaarten</div>
+      <div style="text-align:center;margin:4px 0 10px">${avHtml(s0.pid, s0.name, 'xl')}</div>
       <div class="banner ok">${mine ? '🎁 Dit is jouw startkaart!' : '🎁 ' + esc(s0.name) + ' krijgt een startkaart'}</div>
       <div class="listen"><span style="font-size:22px">${s0.placed ? '📌' : '🎧'}</span><p>${s0.placed ? 'De kaart ligt nu op de tijdlijn' + (mine ? '. Iedereen begint met één kaart.' : ' van ' + esc(s0.name) + '.') : 'Luister mee! De spelleider laat zo het antwoord zien en dan wordt de kaart vanzelf op de tijdlijn gelegd.'}</p></div>
       ${tlPanel()}`;
@@ -4797,18 +4969,22 @@ function playerApp(){
   }
   /* ---------- wachtscherm vóór de start ---------- */
   function renderLobbyWait(){
-    const key = 'lobby:' + (st.lobby || []).join(',');
+    const key = 'lobby:' + (st.lobby || []).map(x => x.pid + x.name).join(',');
     if(view === key){ renderTop(); return; }
     view = key;
     pw.innerHTML = topHtml() + `
       <div class="waitbox" style="padding:26px 10px 16px"><div class="disc"></div>
         <div class="p-h" style="color:var(--text)">Je doet mee! 🎉</div>
         <p>Wacht tot de spelleider het spel start.</p></div>
+      <div class="panel cambox"><label style="margin-bottom:12px;text-align:center">Jouw cartoon</label>
+        ${avHtml(me.pid, me.name, 'xl')}
+        <button class="btn ${me.avatar ? 'btn-ghost' : 'btn-main'}" id="p-cam2">📷 ${me.avatar ? 'Nieuwe foto maken' : 'Maak een foto van jezelf'}</button>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">Je foto wordt een cartoon en staat live op het grote scherm.</p></div>
       <div class="panel"><label style="margin-bottom:10px">Spelmodus</label><div style="font-weight:700">${MODES[st.mode].icon} ${MODES[st.mode].name}</div>
         <p style="color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:4px">${MODES[st.mode].desc}</p></div>
       <div class="panel"><label style="margin-bottom:10px">Deelnemers (${(st.lobby || []).length})</label>
-        <div class="lobbylist">${(st.lobby || []).map(n => `<span class="pp">📱 ${esc(n)}</span>`).join('')}</div></div>`;
-    bindTop();
+        <div class="lobbylist">${(st.lobby || []).map(x => `<span class="pp">${avHtml(x.pid, x.name)}${esc(x.name)}</span>`).join('')}</div></div>`;
+    bindTop(); $('p-cam2').onclick = takePhoto;
   }
 
   /* ---------- om de beurt: meekijken ---------- */
@@ -4920,7 +5096,7 @@ function playerApp(){
   const rtTxt = ms => (Math.round(ms / 10) / 100).toFixed(2).replace('.', ',') + ' sec';
   function boardHtml(){
     return `<ol class="board">${st.board.map((p, i) => `<li class="${p.pid === me.pid ? 'me' : ''}"><span class="r">${i + 1}</span>
-      <span class="nm">${esc(p.name)}</span>${['timeline','turn','buzzer'].includes(st.mode) ? '' : `<span class="sc">${p.score} pt</span>`}<span class="cd">🃏 ${p.cards}</span></li>`).join('')}</ol>`;
+      <span class="nm">${avHtml(p.pid, p.name, 'sm')}${esc(p.name)}</span>${['timeline','turn','buzzer'].includes(st.mode) ? '' : `<span class="sc">${p.score} pt</span>`}<span class="cd">🃏 ${p.cards}</span></li>`).join('')}</ol>`;
   }
   function renderEnd(){
     setView('end');
