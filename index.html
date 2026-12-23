@@ -513,6 +513,19 @@
   .tc.new.peek.final .tc-f:first-child{border-style:solid}
   .rt{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:rgba(245,215,110,.16);border:1px solid rgba(245,215,110,.45);color:#f5e3a1;font-weight:800;font-size:15px}
   .stealt{display:block;font-size:12.5px;font-weight:600;opacity:.85;margin-top:3px}
+  .tc.dropin{animation:dropin .9s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes dropin{0%{transform:translateY(-120px) scale(1.4) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
+  .stealpop{position:fixed;inset:0;z-index:45;background:rgba(8,7,16,.82);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;animation:pop .3s ease}
+  .stealbox{width:100%;max-width:420px;max-height:100%;overflow:auto;background:linear-gradient(165deg,#2a1830,#1b1733);border:2px solid #ff9aa8;border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 0 0 6px rgba(255,154,168,.15),0 20px 50px rgba(0,0,0,.5)}
+  .stealbox .sp-ico{font-size:64px;line-height:1;animation:selpulse 1s ease-in-out infinite}
+  .stealbox h2{font-size:32px;margin:8px 0 6px;color:#ffd0d7}
+  .stealbox p{color:var(--muted);font-size:15px;line-height:1.45;margin-bottom:10px}
+  .stealbox .sp-timer{font-size:22px;font-weight:800;color:#f5e3a1;margin-bottom:12px;min-height:26px}
+  .stealbox .sp-tl{text-align:left;margin-bottom:14px}
+  .stealbox .sp-lbl{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .stealbox .sp-yes{width:100%;font-size:20px;padding:18px;margin-bottom:10px}
+  .stealbox .sp-yes small{font-size:13px;font-weight:600;opacity:.8}
+  .stealbox .sp-no{width:100%}
   .tc.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-5deg) scale(1.15);filter:drop-shadow(0 14px 24px rgba(0,0,0,.55));animation:none}
   body:has(.tc.ghost){user-select:none;-webkit-user-select:none}
 
@@ -620,7 +633,7 @@
     </div>
     <button class="splink" id="sp-settings"></button>
     <button class="splink" id="lijst-settings"></button>
-    <div class="verlabel">versie 22-12 20:45</div>
+    <div class="verlabel">versie 23-12 13:13</div>
   </section>
 
   <!-- NUMMER TOEVOEGEN -->
@@ -3130,7 +3143,7 @@ function startOrResume(){
   if(cur){
     showCard(cur, false, false);
     // na herladen: kaart weer in de juiste stand zetten
-    if(g.phase === 'reveal'){ revealed = true; fillBack('full'); $('card').classList.add('flipped'); }
+    if(g.phase === 'reveal' || (g.phase === 'start' && g.start && g.start.placed)){ revealed = true; fillBack('full'); $('card').classList.add('flipped'); }
     else if(g.buzz && g.buzz.winner && g.buzz.partial){ fillBack(g.buzz.task); $('card').classList.add('flipped'); }
     hostUI();
   }else drawCard();
@@ -3138,7 +3151,8 @@ function startOrResume(){
 function startGame(){
   const g = store.game; if(!g) return;
   g.phase = 'wait'; save();
-  show('game'); drawCard();
+  show('game');
+  if(!drawStartCard()) drawCard();      // eerst krijgt iedereen een startkaart
 }
 function remaining(){
   const used = new Set(store.game.used);
@@ -3273,6 +3287,14 @@ function hostState(){
   const g = store.game; if(!g) return { label:'', disabled:true };
   const m = gMode();
   const after = () => g.finished ? { label:'🏆 Naar het podium', action:'podium' } : { label:'Volgend nummer', action:'next' };
+  if(g.phase === 'start'){
+    const s0 = g.start || {};
+    if(!revealed) return { label:'Laat antwoord zien', action:'startreveal' };
+    if(!s0.placed || Date.now() - s0.at < START_WAIT) return { label:'📌 Kaart wordt op de tijdlijn gelegd…', disabled:true };
+    return startQueue().length ? { label:'Volgende startkaart ▶', action:'next' } : { label:'▶ Start het spel', action:'next' };
+  }
+  const busy = stealBusy();
+  if(busy.length && g.phase !== 'reveal') return { label:'🦹 ' + busy.map(x => g.players[x].name).join(' en ') + ' is aan het stelen…', disabled:true, force:true, busy:true };
   if(m === 'buzzer'){
     const b = g.buzz || {};
     if(g.phase === 'reveal') return after();
@@ -3297,10 +3319,11 @@ function hostUI(){
   const s = hostState(), b = $('btn-next');
   b.textContent = s.label; b.disabled = !!s.disabled; b.dataset.action = s.action || '';
   $('btn-force').style.display = s.force ? '' : 'none';
-  $('btn-force').innerHTML = /stelen/.test(s.label) ? 'Wil niemand stelen? <b>Nu doorgaan</b>' : 'Reageert iemand niet? <b>Toch doorgaan</b>';
+  $('btn-force').innerHTML = s.busy ? 'Duurt het te lang? <b>Toch doorgaan</b>' : /stelen/.test(s.label) ? 'Wil niemand stelen? <b>Nu doorgaan</b>' : 'Reageert iemand niet? <b>Toch doorgaan</b>';
 }
 $('btn-force').addEventListener('click', () => {
   const g = store.game; if(!g) return;
+  if(stealBusy().length){ g.stealPending = {}; save(); renderModebar(); hostUI(); return; }
   if(stealLeft() > 0){ g.stealUntil = 0; save(); hostUI(); return; }
   if(gMode() === 'buzzer' && g.phase === 'place'){ g.phase = 'placed'; save(); mpBroadcast(); renderMp(); hostUI(); return; }
   forceReveal = true; hostUI();
@@ -3310,6 +3333,7 @@ $('btn-next').addEventListener('click', () => {
   const a = $('btn-next').dataset.action;
   if(a === 'reveal') doReveal();
   else if(a === 'partial') doPartial();
+  else if(a === 'startreveal') startReveal();
   else if(a === 'next') doNext();
   else if(a === 'podium') goPodium();
 });
@@ -3339,7 +3363,7 @@ function doNext(){
   }
   $('card').classList.remove('flipped');
   $('btn-next').disabled = true;
-  setTimeout(() => { drawCard(); }, 480);
+  setTimeout(() => { if(store.game.phase === 'start' && drawStartCard()) return; drawCard(); }, 480);
 }
 
 /* ---- stoppen, podium en afsluiten ---- */
@@ -3601,6 +3625,42 @@ function stealPossible(){
 }
 function startStealTimer(){ const g = store.game; g.stealUntil = stealPossible() ? Date.now() + STEAL_MS : 0; }
 function stealLeft(){ const g = store.game; return g && g.stealUntil && g.phase !== 'reveal' && !revealed ? Math.max(0, g.stealUntil - Date.now()) : 0; }
+// ---- startkaarten: iedereen begint met 1 kaart, één voor één bij de spelleider ----
+const START_WAIT = 2500;
+function startQueue(){ const g = store.game; return (g.order || Object.keys(g.players || {})).filter(pid => g.players[pid] && !g.players[pid].timeline.length); }
+function drawStartCard(){
+  const g = store.game, q = startQueue();
+  if(!q.length) return false;
+  let pool = remaining();
+  if(xmasOn()){ const f = pool.filter(x => !xmasSong(x)); if(f.length) pool = f; }
+  if(!pool.length) return false;
+  const s = (g.next && pool.find(x => x.id === g.next)) || pool[randomInt(pool.length)];
+  g.used.push(s.id); g.current = s.id; g.next = null; g.xmasRound = false;
+  g.phase = 'start'; g.start = { pid:q[0], placed:false, at:0, n:(g.order || []).indexOf(q[0]) + 1 };
+  g.answers = {}; g.steals = {}; g.stealPending = {}; g.buzz = null; g.turn = null; g.stealUntil = 0;
+  save(); forceReveal = false; revealed = false;
+  mpBroadcast(); renderMp(); renderModebar();
+  showCard(s, true, true);
+  return true;
+}
+function startReveal(){
+  revealed = true; fillBack('full'); $('card').classList.add('flipped');
+  $('hint').textContent = 'De startkaart';
+  hostUI();
+  setTimeout(() => {                                 // het spel legt de kaart zelf op de tijdlijn
+    const g = store.game; if(!g || g.phase !== 'start' || !g.start || g.start.placed) return;
+    const p = g.players[g.start.pid], s = current;
+    if(p && s && !p.timeline.length) p.timeline.push({ pts:null, round:0, title:s.title, artist:s.artist, year:+s.year, owner:s.owner, start:true });
+    g.start.placed = true; g.start.at = Date.now();
+    save(); mpBroadcast(); renderMp(); renderModebar(); hostUI();
+    setTimeout(hostUI, START_WAIT + 60);
+  }, 1200);
+}
+// spelers die op 'stelen' hebben gedrukt maar nog niet hebben ingeleverd
+function stealBusy(){
+  const g = store.game; if(!g || revealed) return [];
+  return Object.keys(g.stealPending || {}).filter(x => g.players[x] && mpLinks[x] && !(g.steals || {})[x]);
+}
 function stepOf(pid){
   const g = store.game, p = g.players[pid], a = g.answers[pid], m = gMode();
   if(m === 'buzzer') return g.buzz && g.buzz.placer === pid && g.phase === 'place' && needsPlace(p) && !(a && a.placed) ? 'place' : 'done';
@@ -3646,9 +3706,13 @@ function mpOnData(link, msg){
     return;
   }else if(msg.t === 'hint' && stepOf(pid) === 'place' && (p.jokers || 0) > 0 && !a.hint && current){
     p.jokers--; a.hint = decadeOf(current.year); inc(p, 'hints');
+  }else if(msg.t === 'stealstart' && canSteal(pid)){
+    (g.stealPending = g.stealPending || {})[pid] = now;
+    save(); renderMp(); renderModebar(); hostUI(); return;
   }else if(msg.t === 'steal' && canSteal(pid) && Number.isInteger(msg.pos) && msg.pos >= 0 && msg.pos <= p.timeline.length){
     p.jokers--; g.steals = g.steals || {}; g.steals[pid] = { pos:msg.pos, at:now };
-    save(); mpBroadcast(); renderMp(); return;
+    if(g.stealPending) delete g.stealPending[pid];
+    save(); mpBroadcast(); renderMp(); renderModebar(); hostUI(); return;
   }else if(msg.t === 'buzz' && m === 'buzzer' && g.phase === 'guess' && g.buzz && g.buzz.open && !g.buzz.tried.includes(pid)){
     hostBuzz(pid, now); return;
   }else if(msg.t === 'buzz' && m === 'buzzer' && g.buzz && g.buzz.winner && g.buzz.winner !== pid && !(g.buzz.times || {})[pid] && !g.buzz.tried.includes(pid)){
@@ -3683,6 +3747,7 @@ function sendState(pid, extra){
                rt:b.winner ? b.rt : null, myTime:(b.times || {})[pid] != null ? b.times[pid] : null,
                placerName:b.placer && g.players[b.placer] ? g.players[b.placer].name : null } : null,
     others:othersFor(pid), stealLeft:canSteal(pid) ? stealLeft() : 0,
+    start:g.phase === 'start' && g.start && g.players[g.start.pid] ? { pid:g.start.pid, name:g.players[g.start.pid].name, placed:!!g.start.placed } : null,
     board:board(), ended:g.phase === 'ended', podium:g.phase === 'ended' ? g.podium : null, awards:g.phase === 'ended' ? g.awards : null,
     lobby:g.phase === 'lobby' ? Object.values(g.players).map(x => x.name) : null
   }, extra || {}));
@@ -3704,7 +3769,7 @@ function othersFor(pid){
 function mpBroadcast(extra){ const g = store.game; if(!g || !g.players) return; Object.keys(g.players).forEach(pid => sendState(pid, extra)); }
 function mpNewRound(){
   const g = store.game; if(!g) return;
-  g.round = (g.round || 0) + 1; g.phase = 'guess'; g.answers = {}; g.steals = {}; g.roundStart = Date.now(); g.placeStart = null; g.stealUntil = 0;
+  g.round = (g.round || 0) + 1; g.phase = 'guess'; g.answers = {}; g.steals = {}; g.stealPending = {}; g.roundStart = Date.now(); g.placeStart = null; g.stealUntil = 0; g.start = null;
   const m = gMode();
   if(m === 'turn'){
     const order = (g.order || []).filter(pid => g.players[pid]);
@@ -3863,7 +3928,10 @@ function renderModebar(){
   const g = store.game, bar = $('modebar');
   if(!g || !$('s-game').classList.contains('active')){ setBorder(null); bar.style.display = 'none'; return; }
   const m = gMode(); let h = '', cls = 'modebar', color = null;
-  if(m === 'turn' && g.turn && g.players[g.turn]){
+  if(g.phase === 'start' && g.start && g.players[g.start.pid]){
+    const n = esc(g.players[g.start.pid].name), left = startQueue().filter(x => x !== g.start.pid).length;
+    h = `<div class="big">🎁 ${n}, dit is jullie startkaart!</div><div class="sub">${g.start.placed ? '📌 De kaart ligt nu op de tijdlijn van ' + n + ' ✓' : revealed ? 'De kaart wordt op de tijdlijn gelegd…' : 'Luister naar het nummer en tik daarna op <b>Laat antwoord zien</b>'}${left ? ` · nog ${left} ${left === 1 ? 'startkaart' : 'startkaarten'}` : ''}</div>`;
+  }else if(m === 'turn' && g.turn && g.players[g.turn]){
     const n = esc(g.players[g.turn].name);
     if(g.phase === 'reveal' && g.players[g.turn].last && g.players[g.turn].last.round === g.round){
       const L = g.players[g.turn].last;
@@ -3894,6 +3962,8 @@ function renderModebar(){
   }
   const thieves = Object.keys(g.steals || {}).map(x => g.players[x] && esc(g.players[x].name)).filter(Boolean);
   if(thieves.length && g.phase !== 'reveal') h += `<div class="sub" style="margin-top:6px">🦹 Probeert te stelen: <b>${thieves.join(', ')}</b></div>`;
+  const busy = g.phase !== 'reveal' ? stealBusy().map(x => esc(g.players[x].name)) : [];
+  if(busy.length) h += `<div class="sub" style="margin-top:6px">🦹 Is nu aan het stelen: <b>${busy.join(', ')}</b></div>`;
   if(g.xmasRound && g.phase !== 'lobby'){
     if(h) h = '<div class="xmaslabel">🎄 Kerstronde</div>' + h;
     else{ h = '<div class="big">🎄 Kerstronde!</div><div class="sub">Een kerstnummer – raad maar!</div>'; cls += ' xmasbar'; }
@@ -4079,7 +4149,7 @@ function playerApp(){
   const pw = $('pw');
   let link = null, st = null, connected = false, status = '', retryT = null;
   let view = '', viewRound = -1, draft = null, placePos = null, placeRound = -1, shownResult = -1, busy = false, stealPlacing = -1;
-  let tlSel = null, tlAutoKey = '', stealDeadline = 0, picking = false, tapAt = 0;
+  let tlSel = null, tlAutoKey = '', stealDeadline = 0, picking = false, tapAt = 0, stealAsked = -1;
 
   /* ---------- meedoen ---------- */
   function joinScreen(err){
@@ -4097,7 +4167,7 @@ function playerApp(){
         <button class="btn btn-main">Meedoen</button>
       </form>
       <p class="tip"><a href="./#toevoegen" style="color:var(--aqua-soft);font-weight:600">＋ Zelf een nummer toevoegen aan de lijst</a></p>
-      <div class="verlabel">versie 22-12 20:45</div>
+      <div class="verlabel">versie 23-12 13:13</div>
       ${standalone ? '' : `<p class="tip">Tip: zet deze app op je beginscherm.<br>iPhone: deelknop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p>`}`;
     $('pj').addEventListener('submit', e => {
       e.preventDefault();
@@ -4127,7 +4197,7 @@ function playerApp(){
         if(d.t === 'state'){
           st = d; busy = false;
           if(d.stealLeft) stealDeadline = Date.now() + d.stealLeft; else if(!d.canSteal) stealDeadline = 0;
-          render(); refreshTl(); tickSteal();
+          render(); refreshTl(); stealPrompt(); tickSteal();
         }
         if(d.t === 'peek' && st && d.round === st.round){     // live: waar legt de ander de kaart nu?
           const o = (st.others || []).find(x => x.pid === d.pid);
@@ -4198,16 +4268,25 @@ function playerApp(){
     }
     return items;
   }
+  // welke tijdlijn je ziet staat vast: legt een tegenstander een kaart, dan die van hem; anders je eigen
+  function forcedTl(){
+    const others = st.others || [];
+    if(st.phase === 'start' && st.start) return st.start.pid !== me.pid && others.some(x => x.pid === st.start.pid) ? st.start.pid : null;
+    if(st.stealing != null || stealPlacing === st.round) return null;
+    const act = others.find(x => x.pend);
+    return act ? act.pid : null;
+  }
   function tlPanelInner(){
     const others = st.others || [];
-    const act = others.find(x => x.pend);                 // wie legt er nu een kaart (om de beurt / snelste vinger)?
-    const key = st.round + ':' + (act ? act.pid : '');
-    if(act && tlAutoKey !== key){ tlAutoKey = key; tlSel = act.pid; }
-    if(tlSel && !others.some(x => x.pid === tlSel)) tlSel = null;
-    const tabs = others.length ? `<div class="tltabs">${[{ pid:'', name:'🙋 Mijn tijdlijn' }].concat(others).map(o =>
-      `<button type="button" data-tl="${esc(o.pid)}" class="${(o.pid || null) === tlSel ? 'on' : ''}">${esc(o.name)}${o.pend && !o.pend.final && o.pend.pos != null ? ' <i class="live">● live</i>' : ''}</button>`).join('')}</div>` : '';
-    if(!tlSel) return tabs + `<label style="margin-bottom:10px">Jouw tijdlijn</label>` + gridHtml(myItems());
+    tlSel = forcedTl();
+    const tabs = '';
+    if(!tlSel){
+      const items = myItems();
+      if(st.phase === 'start' && st.start && st.start.placed && st.start.pid === me.pid) items[0] = items[0] && items[0].replace('class="tc ', 'class="tc dropin ');
+      return `<label style="margin-bottom:10px">Jouw tijdlijn</label>` + gridHtml(items);
+    }
     const o = others.find(x => x.pid === tlSel), items = tlCards(o.timeline);
+    if(st.phase === 'start' && st.start && st.start.placed && items[0]) items[0] = items[0].replace('class="tc ', 'class="tc dropin ');
     let note = '';
     if(o.pend){
       if(o.pend.pos != null) items.splice(Math.min(o.pend.pos, o.timeline.length), 0, cardHtml({}, { cls:'new peek' + (o.pend.final ? ' final' : ''), guess:true, tag:o.pend.final ? '✓ gelegd' : '✋' }));
@@ -4224,9 +4303,35 @@ function playerApp(){
   // aftellen: zo lang hebben de anderen om te stelen
   setInterval(tickSteal, 250);
   function tickSteal(){
-    const el = $('p-stealt'); if(!el) return;
     const left = stealDeadline - Date.now();
-    el.textContent = left > 0 ? '⏱ nog ' + Math.ceil(left / 1000) + ' sec' : stealDeadline ? '⏱ snel, de spelleider kan nu doorgaan!' : '';
+    const txt = left > 0 ? '⏱ nog ' + Math.ceil(left / 1000) + ' sec' : stealDeadline ? '⏱ snel, de spelleider kan nu doorgaan!' : '';
+    document.querySelectorAll('#p-stealt, .stealtimer').forEach(el => el.textContent = txt);
+  }
+  // groot in beeld zodra de ander zijn kaart heeft ingeleverd: wil je stelen?
+  function stealPrompt(){
+    const old = document.getElementById('p-stealpop');
+    const placer = st && (st.others || []).find(x => x.pend && x.pend.final);
+    const show = st && st.canSteal && placer && stealAsked !== st.round && stealPlacing !== st.round && st.stealing == null && !st.ended;
+    if(!show){ if(old) old.remove(); return; }
+    if(old) return;
+    const items = tlCards(placer.timeline);
+    items.splice(Math.min(placer.pend.pos, placer.timeline.length), 0, cardHtml({}, { cls:'new peek final', guess:true, tag:'✓ gelegd' }));
+    const el = document.createElement('div');
+    el.id = 'p-stealpop'; el.className = 'stealpop';
+    el.innerHTML = `<div class="stealbox">
+        <div class="sp-ico">🦹</div>
+        <h2>Wil je stelen?</h2>
+        <p><b>${esc(placer.name)}</b> heeft de kaart ingeleverd. Ligt de kaart volgens jou op de verkeerde plek? Steel hem dan met een joker en leg hem in jouw eigen tijdlijn.</p>
+        <div class="stealtimer sp-timer"></div>
+        <div class="sp-tl"><div class="sp-lbl">Tijdlijn van ${esc(placer.name)}</div>${gridHtml(items)}</div>
+        <button class="btn btn-main sp-yes" id="sp-yes">🦹 Ja, stelen! <small>(${st.me.jokers} ${st.me.jokers === 1 ? 'joker' : 'jokers'} over)</small></button>
+        <button class="btn btn-ghost sp-no" id="sp-no">Nee, ik steel niet</button>
+      </div>`;
+    document.body.appendChild(el);
+    try{ navigator.vibrate && navigator.vibrate([60, 40, 60]); }catch(e){}
+    el.querySelector('#sp-yes').onclick = () => { el.remove(); stealAsked = st.round; stealPlacing = st.round; link && link.send({ t:'stealstart', round:st.round }); view = ''; render(); refreshTl(); };
+    el.querySelector('#sp-no').onclick = () => { el.remove(); stealAsked = st.round; };
+    tickSteal();
   }
 
   /* ---------- weergave kiezen ---------- */
@@ -4240,6 +4345,7 @@ function playerApp(){
     const m = st.mode || 'points';
     if(st.ended){ setBorder(null); return renderEnd(); }
     if(st.phase === 'lobby') return renderLobbyWait();
+    if(st.phase === 'start' && st.start){ setBorder(null); return renderStart(); }
     if(m === 'buzzer') return renderBuzzer();
     setBorder(null);
     if(st.phase === 'reveal' && st.result) return st.result.placed === 'watch' ? renderWatchReveal() : renderReveal();
@@ -4258,6 +4364,20 @@ function playerApp(){
     bindTop(); view = 'wait';
   }
   const same = v => view === v && viewRound === st.round;
+  /* ---------- startkaarten ---------- */
+  function renderStart(){
+    const s0 = st.start, mine = s0.pid === me.pid;
+    const k = 'start:' + s0.pid + ':' + s0.placed;
+    if(view === k) return;
+    view = k; viewRound = st.round;
+    pw.innerHTML = topHtml() + `
+      <div class="p-round">Startkaarten</div>
+      <div class="banner ok">${mine ? '🎁 Dit is jouw startkaart!' : '🎁 ' + esc(s0.name) + ' krijgt een startkaart'}</div>
+      <div class="listen"><span style="font-size:22px">${s0.placed ? '📌' : '🎧'}</span><p>${s0.placed ? 'De kaart ligt nu op de tijdlijn' + (mine ? '. Iedereen begint met één kaart.' : ' van ' + esc(s0.name) + '.') : 'Luister mee! De spelleider laat zo het antwoord zien en dan wordt de kaart vanzelf op de tijdlijn gelegd.'}</p></div>
+      ${tlPanel()}`;
+    bindTop();
+    if(s0.placed && mine) try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
+  }
   function setView(v){ view = v; viewRound = st.round; }
 
   /* ---------- stap 1: antwoorden ---------- */
@@ -4421,7 +4541,7 @@ function playerApp(){
       picking = false; placePos = null; draw();
     });
     draw(); bindHint();
-    if(steal){ $('p-placewrap').insertAdjacentHTML('afterend', tlPanel()); return; }
+    if(steal) return;
     // eerst 2 seconden je eigen kaart groot, dan krimpt hij naar onder de tijdlijn
     setTimeout(() => { const i = $('p-intro'); if(i) i.classList.add('shrink'); }, 2000);
     setTimeout(() => {
@@ -4459,7 +4579,7 @@ function playerApp(){
     const b = $('p-steal'); if(!b) return;
     b.onclick = async () => {
       if(!(await ask('Een joker gebruiken om te stelen? Je legt de kaart dan in jouw eigen tijdlijn.', 'Ja, stelen'))) return;
-      stealPlacing = st.round; view = ''; render(); refreshTl();
+      stealPlacing = st.round; link && link.send({ t:'stealstart', round:st.round }); view = ''; render(); refreshTl();
     };
   }
 
