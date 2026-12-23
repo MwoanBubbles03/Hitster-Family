@@ -513,6 +513,29 @@
   .tc.new.peek.final .tc-f:first-child{border-style:solid}
   .rt{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:rgba(245,215,110,.16);border:1px solid rgba(245,215,110,.45);color:#f5e3a1;font-weight:800;font-size:15px}
   .stealt{display:block;font-size:12.5px;font-weight:600;opacity:.85;margin-top:3px}
+  .sideboard{display:none}
+  @media (min-width:1200px){
+    .sideboard.has{display:block;position:fixed;right:24px;top:96px;width:280px;max-height:calc(100vh - 120px);overflow:auto;z-index:5;background:linear-gradient(165deg,rgba(40,34,70,.92),rgba(24,22,44,.92));border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  }
+  .sb-title{font-weight:800;font-size:17px;margin-bottom:10px}
+  .sb-row{display:grid;grid-template-columns:24px 1fr auto;grid-template-rows:auto auto;column-gap:8px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:6px;transition:background .4s}
+  .sb-row:first-of-type{background:rgba(245,215,110,.12);border:1px solid rgba(245,215,110,.3)}
+  .sb-row.off{opacity:.5}
+  .sb-row.bump{animation:sbbump 1.2s ease}
+  @keyframes sbbump{0%{background:rgba(106,214,200,.45);transform:scale(1.04)}100%{transform:none}}
+  .sb-r{grid-row:1/3;font-weight:800;color:var(--aqua);font-size:18px;align-self:center}
+  .sb-n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sb-st{font-size:16px}
+  .sb-v{grid-column:2/4;font-size:12.5px;color:var(--muted)}
+  .sb-foot{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .ownq{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+  #a-owner.pop{animation:ownpop .8s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes ownpop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+  .ownopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .ownopts button{padding:14px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .ownopts button:active{background:var(--aqua);color:#0f1a24}
+  .stealbox.fam{border-color:var(--aqua);box-shadow:0 0 0 6px rgba(106,214,200,.15),0 20px 50px rgba(0,0,0,.5)}
+  .stealbox.fam h2{color:#c9f3ec}
   .tc.dropin{animation:dropin .9s cubic-bezier(.2,1.4,.4,1) both}
   @keyframes dropin{0%{transform:translateY(-120px) scale(1.4) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
   .stealpop{position:fixed;inset:0;z-index:45;background:rgba(8,7,16,.82);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;animation:pop .3s ease}
@@ -633,7 +656,7 @@
     </div>
     <button class="splink" id="sp-settings"></button>
     <button class="splink" id="lijst-settings"></button>
-    <div class="verlabel">versie 23-12 13:13</div>
+    <div class="verlabel">versie 23-12 14:20</div>
   </section>
 
   <!-- NUMMER TOEVOEGEN -->
@@ -697,6 +720,9 @@
       <label style="margin-bottom:8px">🎄 Kerstronde</label>
       <div class="seg" id="set-xmas"><button data-v="1">Aan<small>elke 5e kaart is kerst</small></button><button data-v="0">Uit<small>kerst gewoon tussendoor</small></button></div>
       <p style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:8px">Werkt als de categorie <b>Kerst</b> aan staat op de startpagina.</p>
+      <label style="margin:16px 0 8px">👪 Van wie is dit nummer?</label>
+      <div class="seg" id="set-ownerq"><button data-v="1">Aan<small>iedereen gokt na het antwoord</small></button><button data-v="0">Uit<small>naam direct op de kaart</small></button></div>
+      <p style="color:var(--muted);font-size:13px;line-height:1.45;margin-top:8px">Alleen bij <b>Om de beurt</b> en <b>Snelste vinger</b>. Na het antwoord gokt iedereen op zijn telefoon van wie het nummer is. Pas daarna komt de naam op het kaartje. Wie het vaakst goed gokt, krijgt een eigen podium: <b>Kent de familie het best</b>.</p>
     </div>
     <div class="section-label"><span>Kaarten</span></div>
     <div class="panel" id="played-box"></div>
@@ -862,6 +888,7 @@
 
   <!-- SPEL -->
   <section class="screen" id="s-game">
+    <aside class="sideboard" id="sideboard"></aside>
     <div class="game-head">
       <button class="back" data-go="start">← Menu</button>
       <div class="counter" id="counter"></div>
@@ -3143,7 +3170,7 @@ function startOrResume(){
   if(cur){
     showCard(cur, false, false);
     // na herladen: kaart weer in de juiste stand zetten
-    if(g.phase === 'reveal' || (g.phase === 'start' && g.start && g.start.placed)){ revealed = true; fillBack('full'); $('card').classList.add('flipped'); }
+    if(g.phase === 'reveal' || (g.phase === 'start' && g.start && g.start.placed)){ revealed = true; fillBack('full'); if(ownerAsk()) $('a-owner').textContent = 'Van ❓'; $('card').classList.add('flipped'); }
     else if(g.buzz && g.buzz.winner && g.buzz.partial){ fillBack(g.buzz.task); $('card').classList.add('flipped'); }
     hostUI();
   }else drawCard();
@@ -3293,6 +3320,11 @@ function hostState(){
     if(!s0.placed || Date.now() - s0.at < START_WAIT) return { label:'📌 Kaart wordt op de tijdlijn gelegd…', disabled:true };
     return startQueue().length ? { label:'Volgende startkaart ▶', action:'next' } : { label:'▶ Start het spel', action:'next' };
   }
+  if(ownerAsk()){
+    const w = ownerWait();
+    if(w.total && w.done < w.total && !g.ownerQ.force) return { label:`👪 Wachten op gokken… (${w.done} van ${w.total})`, disabled:true, force:true };
+    return { label:'👪 Laat zien van wie het is', action:'owner' };
+  }
   const busy = stealBusy();
   if(busy.length && g.phase !== 'reveal') return { label:'🦹 ' + busy.map(x => g.players[x].name).join(' en ') + ' is aan het stelen…', disabled:true, force:true, busy:true };
   if(m === 'buzzer'){
@@ -3323,6 +3355,7 @@ function hostUI(){
 }
 $('btn-force').addEventListener('click', () => {
   const g = store.game; if(!g) return;
+  if(ownerAsk()){ g.ownerQ.force = true; save(); hostUI(); return; }
   if(stealBusy().length){ g.stealPending = {}; save(); renderModebar(); hostUI(); return; }
   if(stealLeft() > 0){ g.stealUntil = 0; save(); hostUI(); return; }
   if(gMode() === 'buzzer' && g.phase === 'place'){ g.phase = 'placed'; save(); mpBroadcast(); renderMp(); hostUI(); return; }
@@ -3334,6 +3367,7 @@ $('btn-next').addEventListener('click', () => {
   if(a === 'reveal') doReveal();
   else if(a === 'partial') doPartial();
   else if(a === 'startreveal') startReveal();
+  else if(a === 'owner') ownerReveal();
   else if(a === 'next') doNext();
   else if(a === 'podium') goPodium();
 });
@@ -3344,8 +3378,11 @@ function doReveal(){
   $('card').classList.add('flipped');
   $('hint').textContent = 'Had je het goed?';
   const g = store.game;
+  if(ownerQFits(current)){ g.ownerQ = { round:g.round, phase:'ask', guesses:{}, owners:current.owners || [current.owner], name:current.owner }; $('a-owner').textContent = 'Van ❓'; }
+  else g.ownerQ = null;
   if(gMode() === 'buzzer' && g.buzz && g.buzz.placer) scorePlacer();   // nu pas de kaart nakijken
   else mpReveal(current);
+  renderModebar();
   hostUI();
 }
 function doNext(){
@@ -3656,6 +3693,27 @@ function startReveal(){
     setTimeout(hostUI, START_WAIT + 60);
   }, 1200);
 }
+// ---- Van wie is dit nummer? (alleen bij Om de beurt en Snelste vinger) ----
+function famOwners(){ return owners().filter(isOn).filter(o => o !== 'Kerst'); }
+function ownerQFits(s){
+  const m = gMode(), g = store.game;
+  return store.ownerQ !== false && (m === 'turn' || m === 'buzzer') && s && !xmasSong(s) && famOwners().length >= 2 && Object.keys(g.players || {}).length > 0;
+}
+function ownerAsk(){ const g = store.game; return !!(g && g.ownerQ && g.ownerQ.round === g.round && g.phase === 'reveal' && g.ownerQ.phase === 'ask'); }
+function ownerWait(){
+  const g = store.game, q = g.ownerQ, on = Object.keys(g.players).filter(pid => mpLinks[pid]);
+  return { total:on.length, done:on.filter(pid => q.guesses[pid]).length };
+}
+function ownerReveal(){
+  const g = store.game, q = g.ownerQ; if(!q) return;
+  q.phase = 'shown';
+  Object.entries(q.guesses).forEach(([pid, gs]) => { const p = g.players[pid]; if(!p) return; inc(p, 'famTried'); if(q.owners.includes(gs)) inc(p, 'fam'); });
+  $('a-owner').textContent = 'Van ' + q.name; $('a-owner').classList.remove('pop'); void $('a-owner').offsetWidth; $('a-owner').classList.add('pop');
+  save(); mpBroadcast(); renderMp(); renderModebar(); hostUI();
+}
+// kaartjes van deze ronde zonder eigenaar zolang er nog gegokt wordt
+function hideOwner(c){ const g = store.game; return c && ownerAsk() && c.round === g.round ? Object.assign({}, c, { owner:'?' }) : c; }
+function hideLast(L){ return L && ownerAsk() && L.song ? Object.assign({}, L, { song:Object.assign({}, L.song, { owner:'?' }) }) : L; }
 // spelers die op 'stelen' hebben gedrukt maar nog niet hebben ingeleverd
 function stealBusy(){
   const g = store.game; if(!g || revealed) return [];
@@ -3685,6 +3743,10 @@ function mpOnData(link, msg){
     return;
   }
   const pid = link.pid, p = pid && g.players[pid], m = gMode();
+  if(msg.t === 'owner' && p && msg.round === g.round && ownerAsk() && !g.ownerQ.guesses[pid] && famOwners().includes(msg.guess)){
+    g.ownerQ.guesses[pid] = msg.guess;
+    save(); sendState(pid); renderMp(); renderModebar(); hostUI(); return;
+  }
   if(!p || msg.round !== g.round || !(g.phase === 'guess' || (m === 'buzzer' && (g.phase === 'place' || g.phase === 'placed')))) return;
   const a = g.answers[pid] || (g.answers[pid] = { done:false, placed:false, pos:null });
   const now = Date.now();
@@ -3735,13 +3797,19 @@ function sendState(pid, extra){
   const b = g.buzz;
   l.send(Object.assign({
     t:'state', mode:gMode(), round:g.round || 0, phase:g.phase || 'wait', owners:owners().filter(isOn),
-    me:{ name:p.name, score:p.score, timeline:p.timeline, jokers:p.jokers || 0 }, jokersOn:jokersOn(),
+    me:{ name:p.name, score:p.score, timeline:p.timeline.map(hideOwner), jokers:p.jokers || 0 }, jokersOn:jokersOn(),
     canSteal:canSteal(pid), stealing:g.steals && g.steals[pid] ? g.steals[pid].pos : null, xmas:!!g.xmasRound,
     stealers:Object.keys(g.steals || {}).map(x => g.players[x] && g.players[x].name).filter(Boolean),
     answer:g.answers[pid] || null, needsPlace:needsPlace(p),
-    result:g.phase === 'reveal' && p.last && p.last.round === g.round ? p.last : null,
+    result:g.phase === 'reveal' && p.last && p.last.round === g.round ? hideLast(p.last) : null,
     turn:tp ? { pid:g.turn, name:tp.name } : null,
-    turnLast:g.phase === 'reveal' && tp && tp.last && tp.last.round === g.round ? tp.last : null,
+    turnLast:g.phase === 'reveal' && tp && tp.last && tp.last.round === g.round ? hideLast(tp.last) : null,
+    ownerQ:g.ownerQ && g.ownerQ.round === g.round && g.phase === 'reveal' && current ? (q => ({
+      phase:q.phase, options:famOwners(), myGuess:q.guesses[pid] || null,
+      song:{ title:current.title, artist:current.artist, year:current.year },
+      owner:q.phase === 'shown' ? q.name : null, ok:q.phase === 'shown' && q.guesses[pid] ? q.owners.includes(q.guesses[pid]) : null,
+      right:q.phase === 'shown' ? Object.keys(q.guesses).filter(x => q.owners.includes(q.guesses[x]) && g.players[x]).map(x => g.players[x].name) : null
+    }))(g.ownerQ) : null,
     buzz:b ? { open:b.open, winner:b.winner, winnerName:b.winner && g.players[b.winner] ? g.players[b.winner].name : null,
                task:b.task, tried:b.tried, result:b.result, placer:b.placer || null, partial:!!b.partial,
                rt:b.winner ? b.rt : null, myTime:(b.times || {})[pid] != null ? b.times[pid] : null,
@@ -3763,7 +3831,7 @@ function othersFor(pid){
       else if(a.peek != null) pend = { pos:a.peek, final:false };
       else pend = { pos:null, final:false };
     }
-    return { pid:x, name:p.name, timeline:p.timeline, pend };
+    return { pid:x, name:p.name, timeline:p.timeline.map(hideOwner), pend };
   });
 }
 function mpBroadcast(extra){ const g = store.game; if(!g || !g.players) return; Object.keys(g.players).forEach(pid => sendState(pid, extra)); }
@@ -3962,6 +4030,14 @@ function renderModebar(){
   }
   const thieves = Object.keys(g.steals || {}).map(x => g.players[x] && esc(g.players[x].name)).filter(Boolean);
   if(thieves.length && g.phase !== 'reveal') h += `<div class="sub" style="margin-top:6px">🦹 Probeert te stelen: <b>${thieves.join(', ')}</b></div>`;
+  if(g.ownerQ && g.ownerQ.round === g.round && g.phase === 'reveal'){
+    const q = g.ownerQ;
+    if(q.phase === 'ask'){ const w = ownerWait(); h += `<div class="ownq"><div class="big">👪 Van wie is dit nummer?</div><div class="sub">Iedereen gokt op zijn telefoon · ${w.done} van ${w.total} gegokt</div></div>`; }
+    else{
+      const right = Object.keys(q.guesses).filter(x => q.owners.includes(q.guesses[x]) && g.players[x]).map(x => esc(g.players[x].name));
+      h += `<div class="ownq"><div class="big">👪 Het was van ${esc(q.name)}!</div><div class="sub">${right.length ? '🎉 Goed geraden: <b>' + right.join(', ') + '</b>' : 'Niemand had het goed'}</div></div>`;
+    }
+  }
   const busy = g.phase !== 'reveal' ? stealBusy().map(x => esc(g.players[x].name)) : [];
   if(busy.length) h += `<div class="sub" style="margin-top:6px">🦹 Is nu aan het stelen: <b>${busy.join(', ')}</b></div>`;
   if(g.xmasRound && g.phase !== 'lobby'){
@@ -3990,6 +4066,12 @@ function podiumData(){
   const tl = [...ps].sort((a, b) => b.cards - a.cards || (a.done || 1e9) - (b.done || 1e9) || a.tT - b.tT);
   out.push({ title:'🃏 Tijdlijn', rows:tl.map(p => ({ pid:p.pid, name:p.name, value:p.cards + (p.cards === 1 ? ' kaart' : ' kaarten') + (p.cards >= TL_MAX ? ' ✓' : ''), time:fmtTime(p.tT) })),
     note:'Wie het eerst ' + TL_MAX + ' kaarten had, wint. Gelijk? Dan wint wie in totaal het snelst legde.' });
+  const fam = Object.entries(g.players || {}).map(([pid, p]) => ({ pid, name:p.name, S:p.stats || {} })).filter(x => x.S.famTried);
+  if(fam.length){
+    fam.sort((a, b) => (b.S.fam || 0) - (a.S.fam || 0) || (b.S.fam || 0) / b.S.famTried - (a.S.fam || 0) / a.S.famTried);
+    out.push({ title:'👪 Kent de familie het best', rows:fam.map(x => ({ pid:x.pid, name:x.name, value:(x.S.fam || 0) + ' van ' + x.S.famTried + ' goed', time:'' })),
+      note:'Wie het vaakst goed raadde van wie het nummer was.' });
+  }
   return out;
 }
 function awardsData(){
@@ -4002,6 +4084,7 @@ function awardsData(){
   if(m === 'buzzer') add(best(x => x.S.buzz || 0), '🔔', 'Snelste vinger', v => v + 'x als eerste goed');
   if(m === 'buzzer') add(best(x => x.S.rtBest != null ? -x.S.rtBest : null, -Infinity), '⚡', 'Bliksemsnel', v => 'snelste reactie: ' + fmtRt(-v));
   add(best(x => x.S.best || 0, 2), '🎯', 'Scherpschutter', v => v + ' kaarten op rij goed gelegd');
+  add(best(x => x.S.fam || 0), '👪', 'Familiekenner', v => v + 'x goed geraden van wie het nummer was');
   add(best(x => x.S.steals || 0), '🦹', 'Meesterdief', v => v + (v === 1 ? ' kaart' : ' kaarten') + ' gestolen');
   add(best(x => x.S.ownMiss || 0), '🙈', "Kent z'n eigen nummer niet", v => v + 'x een eigen nummer gemist');
   const old = best(x => x.S.oldest ? -x.S.oldest.year : null, -Infinity);
@@ -4022,7 +4105,7 @@ function podiumHtml(pd, me){
     : `<div class="pd-col ${cls} empty"><div class="pd-name">&nbsp;</div><div class="pd-val">&nbsp;</div><div class="pd-step">${i + 1}</div></div>`;
   return `<div class="panel pd"><div class="pd-title">${pd.title}</div>
     <div class="podium">${col(1, 'p2')}${col(0, 'p1')}${col(2, 'p3')}</div>
-    <ol class="pd-rest">${r.map((x, i) => `<li class="${x.pid === me ? 'me' : ''}"><span class="r">${i + 1}</span><span class="nm">${esc(x.name)}</span><span class="v">${esc(x.value)}</span><span class="t">⏱ ${x.time}</span></li>`).join('')}</ol>
+    <ol class="pd-rest">${r.map((x, i) => `<li class="${x.pid === me ? 'me' : ''}"><span class="r">${i + 1}</span><span class="nm">${esc(x.name)}</span><span class="v">${esc(x.value)}</span>${x.time ? `<span class="t">⏱ ${x.time}</span>` : ''}</li>`).join('')}</ol>
     <div class="pd-note">${pd.note}</div></div>`;
 }
 function mpEnd(){
@@ -4031,9 +4114,32 @@ function mpEnd(){
   setBorder(null);
   setTimeout(mpStop, 600);
 }
+let sbPrev = {};
+function renderSideboard(){
+  const g = store.game, el = $('sideboard'); if(!el) return;
+  if(!g || !Object.keys(g.players || {}).length || g.phase === 'lobby'){ el.innerHTML = ''; el.classList.remove('has'); return; }
+  const m = gMode(), act = activePid(), fam = Object.values(g.players).some(p => (p.stats || {}).famTried);
+  const rows = board().map((b, i) => {
+    const p = g.players[b.pid], S = p.stats || {};
+    let st = '';
+    if(g.phase === 'start' && g.start) st = g.start.pid === b.pid ? '🎁' : '';
+    else if(g.phase !== 'reveal'){
+      if((g.steals || {})[b.pid] || (g.stealPending || {})[b.pid]) st = '🦹';
+      else if(m === 'turn' || m === 'buzzer') st = act === b.pid ? '🎯' : '';
+      else st = stepOf(b.pid) === 'done' ? '✓' : '⏳';
+    }else if(ownerAsk()) st = g.ownerQ.guesses[b.pid] ? '✓' : '👪';
+    const bump = sbPrev[b.pid] != null && b.cards > sbPrev[b.pid] ? ' bump' : '';
+    return `<div class="sb-row${mpLinks[b.pid] ? '' : ' off'}${bump}"><span class="sb-r">${i + 1}</span><span class="sb-n">${esc(b.name)}</span><span class="sb-st">${st}</span>
+      <span class="sb-v">🃏 ${b.cards}${m === 'points' ? ` · ${b.score}pt` : ''}${jokersOn() ? ` · 🎟️${p.jokers || 0}` : ''}${fam ? ` · 👪${S.fam || 0}` : ''}</span></div>`;
+  }).join('');
+  sbPrev = Object.fromEntries(board().map(b => [b.pid, b.cards]));
+  el.classList.add('has');
+  el.innerHTML = `<div class="sb-title">📊 Live stand</div>${rows}<div class="sb-foot">Ronde ${g.round || 0} · ${MODES[m].icon} ${MODES[m].name}</div>`;
+}
 function renderMp(){
   const g = store.game;
   if(!g) return;
+  renderSideboard();
   $('mp-codetxt').textContent = g.code || '····';
   const list = board(), m = gMode();
   const rows = list.map(b => {
@@ -4102,6 +4208,8 @@ function renderSettings(){
   const jk = store.jokers != null ? store.jokers : 3;
   $('set-jokers').innerHTML = [0,1,2,3,4,5].map(n => `<button data-v="${n}" class="${n === jk ? 'on' : ''}">${n === 0 ? 'Uit' : n}</button>`).join('');
   $('set-jokers').querySelectorAll('button').forEach(b => b.onclick = () => { store.jokers = +b.dataset.v; save(); renderSettings(); });
+  const oq = store.ownerQ !== false;
+  $('set-ownerq').querySelectorAll('button').forEach(b => { b.classList.toggle('on', (b.dataset.v === '1') === oq); b.onclick = () => { store.ownerQ = b.dataset.v === '1'; save(); renderSettings(); }; });
   const xo = store.xmas !== false;
   $('set-xmas').querySelectorAll('button').forEach(b => { b.classList.toggle('on', (b.dataset.v === '1') === xo); b.onclick = () => { store.xmas = b.dataset.v === '1'; save(); renderSettings(); }; });
   const g = store.game, diff = g && g.mode && g.mode !== cur;
@@ -4150,6 +4258,7 @@ function playerApp(){
   let link = null, st = null, connected = false, status = '', retryT = null;
   let view = '', viewRound = -1, draft = null, placePos = null, placeRound = -1, shownResult = -1, busy = false, stealPlacing = -1;
   let tlSel = null, tlAutoKey = '', stealDeadline = 0, picking = false, tapAt = 0, stealAsked = -1;
+  let ownKey = '', ownAskAt = {}, ownSeen = -1;
 
   /* ---------- meedoen ---------- */
   function joinScreen(err){
@@ -4167,7 +4276,7 @@ function playerApp(){
         <button class="btn btn-main">Meedoen</button>
       </form>
       <p class="tip"><a href="./#toevoegen" style="color:var(--aqua-soft);font-weight:600">＋ Zelf een nummer toevoegen aan de lijst</a></p>
-      <div class="verlabel">versie 23-12 13:13</div>
+      <div class="verlabel">versie 23-12 14:20</div>
       ${standalone ? '' : `<p class="tip">Tip: zet deze app op je beginscherm.<br>iPhone: deelknop → <b>Zet op beginscherm</b>. Android: menu ⋮ → <b>App installeren</b>.</p>`}`;
     $('pj').addEventListener('submit', e => {
       e.preventDefault();
@@ -4197,7 +4306,9 @@ function playerApp(){
         if(d.t === 'state'){
           st = d; busy = false;
           if(d.stealLeft) stealDeadline = Date.now() + d.stealLeft; else if(!d.canSteal) stealDeadline = 0;
-          render(); refreshTl(); stealPrompt(); tickSteal();
+          const ok2 = d.ownerQ ? d.round + ':' + d.ownerQ.phase : '';
+          if(ok2 !== ownKey){ ownKey = ok2; view = ''; }        // naam op het kaartje erbij: opnieuw tekenen
+          render(); refreshTl(); stealPrompt(); ownerPrompt(); tickSteal();
         }
         if(d.t === 'peek' && st && d.round === st.round){     // live: waar legt de ander de kaart nu?
           const o = (st.others || []).find(x => x.pid === d.pid);
@@ -4306,6 +4417,45 @@ function playerApp(){
     const left = stealDeadline - Date.now();
     const txt = left > 0 ? '⏱ nog ' + Math.ceil(left / 1000) + ' sec' : stealDeadline ? '⏱ snel, de spelleider kan nu doorgaan!' : '';
     document.querySelectorAll('#p-stealt, .stealtimer').forEach(el => el.textContent = txt);
+  }
+  // ---- Van wie is dit nummer? ----
+  function ownerPrompt(){
+    const q = st && st.ownerQ, old = document.getElementById('p-ownpop');
+    if(!q){ if(old) old.remove(); return; }
+    const r = st.round;
+    if(q.phase === 'ask'){
+      if(q.myGuess){ if(old && old.dataset.k === 'ask') old.remove(); return; }
+      if(old) return;
+      if(ownAskAt[r] == null){ ownAskAt[r] = Date.now(); setTimeout(ownerPrompt, 2700); return; }   // eerst de kaart laten omdraaien
+      if(Date.now() - ownAskAt[r] < 2600) return;
+      const el = popup('ask', `<div class="sp-ico">👪</div><h2>Van wie is dit nummer?</h2>
+        <p><b>${esc(q.song.title)}</b> – ${esc(q.song.artist)} (${esc(q.song.year)})</p>
+        <div class="ownopts">${q.options.map(o => `<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`);
+      el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+        link && link.send({ t:'owner', round:r, guess:b.dataset.o });
+        el.querySelector('.stealbox').innerHTML = `<div class="sp-ico">🤞</div><h2>Je gokte ${esc(b.dataset.o)}</h2><p>Wacht tot de spelleider laat zien van wie het is…</p>`;
+        setTimeout(() => el.remove(), 1600);
+      });
+      try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
+      return;
+    }
+    if(old && old.dataset.k === 'ask') old.remove();
+    if(ownSeen === r) return;
+    ownSeen = r;
+    const msg = q.ok ? '<div class="banner ok" style="margin:6px 0 12px">🎉 Goed geraden!</div>' : q.myGuess ? `<div class="banner" style="margin:6px 0 12px">Helaas, jij gokte ${esc(q.myGuess)}</div>` : '';
+    const el = popup('shown', `<div class="sp-ico">👪</div><h2>Het was van ${esc(q.owner)}!</h2>${msg}
+      <p>${q.right && q.right.length ? 'Goed geraden: <b>' + q.right.map(esc).join(', ') + '</b>' : 'Niemand had het goed.'}</p>
+      <button class="btn btn-main sp-yes" type="button">Oké</button>`);
+    el.querySelector('.sp-yes').onclick = () => el.remove();
+    setTimeout(() => el.remove(), 5000);
+  }
+  function popup(k, html){
+    const old = document.getElementById('p-ownpop'); if(old) old.remove();
+    const el = document.createElement('div');
+    el.id = 'p-ownpop'; el.className = 'stealpop'; el.dataset.k = k;
+    el.innerHTML = `<div class="stealbox fam">${html}</div>`;
+    document.body.appendChild(el);
+    return el;
   }
   // groot in beeld zodra de ander zijn kaart heeft ingeleverd: wil je stelen?
   function stealPrompt(){
